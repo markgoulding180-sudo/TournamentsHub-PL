@@ -1250,6 +1250,26 @@ async function pickStatus(type, id){
     // Grand Slam: one pick per group before the group stage, then each
     // knockout round once its players are known, before its deadline.
     const gt = d.tournament || {};
+    // World Championship: the earliest round with matches still open.
+    // Rounds 1-3 need one pick per group, Last 16 onwards every match.
+    // Each match locks at its own time (lock_at) or its round's deadline.
+    if (gt.bracket_type === 'world_champs') {
+      const now = Date.now();
+      const lockAt = m => { const v = m.lock_at || (gt.round_closes_at || {})[String(m.round)]; return v ? new Date(v).getTime() : 0; };
+      const open = gt.status === 'finished' ? [] : (d.matches || []).filter(m => m.player1_id && m.player2_id && m.status !== 'finished' && !(lockAt(m) && now >= lockAt(m)));
+      if (!open.length) return null;
+      const r = Math.min(...open.map(m => m.round));
+      const ms = open.filter(m => m.round === r);
+      const mine = (d.my_predictions || []).filter(p => p.round === r);
+      const per = { 1:4, 2:2, 3:1 }[r];
+      const grp = n => 'ABCDEFGHIJKLMNOP'[Math.floor((n - 1) / per)];
+      const missing = per
+        ? ms.filter(m => !mine.some(p => grp(p.match_number) === grp(m.match_number)))
+        : ms.filter(m => !mine.some(p => p.match_number === m.match_number));
+      const names = { 1:'Round 1', 2:'Round 2', 3:'Round 3', 4:'Last 16', 5:'Quarter-Final', 6:'Semi-Final', 7:'Final' };
+      const soonest = (missing.length ? missing : ms).map(lockAt).filter(Boolean).sort((a, b) => a - b)[0];
+      return { hasPicked: !missing.length, label: names[r] + ' picks', deadline: soonest ? new Date(soonest).toISOString() : null };
+    }
     if (gt.bracket_type === 'grand_slam') {
       const now = Date.now();
       if (gt.draw_finalized !== false && !(gt.closes_at && now >= new Date(gt.closes_at).getTime())) {

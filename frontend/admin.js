@@ -2535,6 +2535,21 @@ function renderDartsGrandSlamTools(data) {
   const roundSel = document.getElementById('dartsRoundSelect');
   const r1Opt = roundSel && roundSel.querySelector('option[value="1"]');
   if (r1Opt) r1Opt.hidden = t.bracket_type === 'grand_slam';
+  // World Championship has 7 rounds; every other darts format uses the usual 5.
+  if (roundSel) {
+    const fmt = t.bracket_type === 'world_champs' ? 'wc' : 'std';
+    if ((roundSel.dataset.fmt || 'std') !== fmt) {
+      const labels = fmt === 'wc'
+        ? ['Round 1 (64 matches)', 'Round 2 (32 matches)', 'Round 3 — group finals', 'Last 16', 'Quarter-Finals', 'Semi-Finals', 'Final']
+        : ['Round 1 — Last 32', 'Round 2 — Last 16', 'Round 3 — Quarter-Finals', 'Round 4 — Semi-Finals', 'Round 5 — Final'];
+      const cur = roundSel.value;
+      roundSel.innerHTML = labels.map((l, i) => `<option value="${i + 1}">${l}</option>`).join('');
+      roundSel.dataset.fmt = fmt;
+      const o1 = roundSel.querySelector('option[value="1"]'); if (o1) o1.hidden = t.bracket_type === 'grand_slam';
+      if (+cur <= labels.length) roundSel.value = cur;
+      if (roundSel.value !== cur) { loadDartsMatches(); return; }
+    }
+  }
   if (t.bracket_type !== 'grand_slam') { box.innerHTML = ''; return; }
   const players = data.players || [];
   const gms = data.group_matches || [];

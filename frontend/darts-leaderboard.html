@@ -304,7 +304,7 @@ function gbInitials(name){ return String(name || '?').trim().substring(0, 2).toU
 
         const entries = data.leaderboard || [];
         if (data.tournament_name) { document.getElementById('lbTitle').textContent = data.tournament_name; document.title = `${data.tournament_name} Leaderboard - GB Tournaments`; }
-        IS_GRAND_SLAM = data.bracket_type === 'grand_slam';
+        IS_GRAND_SLAM = data.bracket_type === 'grand_slam' || data.bracket_type === 'world_champs';   // tap a name to see their picks
         document.getElementById('lbTip').hidden = !(IS_GRAND_SLAM && entries.length);
         if (entries.length === 0) {
           list.innerHTML = '<div class="empty"><i class="fas fa-ranking-star"></i>No entrants yet.</div>';
@@ -390,6 +390,8 @@ function gbInitials(name){ return String(name || '?').trim().substring(0, 2).toU
         });
         const d = await res.json();
         if (!res.ok) throw new Error(d.error || 'Failed');
+        const isWc = d.format === 'world_champs';
+        const roundNames = isWc ? (d.round_names || {}) : KO_NAMES;
         const group = d.group || [], ko = d.knockout || [];
         const all = group.concat(ko);
         const gPts = group.reduce((s, p) => s + (p.points_earned || 0), 0);
@@ -403,23 +405,26 @@ function gbInitials(name){ return String(name || '?').trim().substring(0, 2).toU
             <div class="pp-stat"><b style="color:var(--gold)">${exact}</b><span>Exact score</span></div>
             <div class="pp-stat"><b>${all.length - played}</b><span>To play</span></div>
           </div>`;
-        html += `<div class="pp-h">Group picks <small>${gPts} pt${gPts === 1 ? '' : 's'}</small></div>`;
-        if (d.group_hidden) html += `<div class="pp-note"><i class="fas fa-lock" style="margin-right:6px"></i>Group picks stay hidden until picks close (${escapeHtml(fmtDeadline(d.group_closes_at))}).</div>`;
+        if (!isWc) html += `<div class="pp-h">Group picks <small>${gPts} pt${gPts === 1 ? '' : 's'}</small></div>`;
+        if (isWc) { /* World Championship: every round is listed below */ }
+        else if (d.group_hidden) html += `<div class="pp-note"><i class="fas fa-lock" style="margin-right:6px"></i>Group picks stay hidden until picks close (${escapeHtml(fmtDeadline(d.group_closes_at))}).</div>`;
         else if (!group.length) html += `<div class="pp-note">No group picks.</div>`;
         else html += group.map(p => pickRow(`<span class="pp-g">${escapeHtml(p.group_letter)}</span>`, { ...p, vs: p.opponent ? 'v ' + p.opponent.name : '', when: whenText(p.scheduled_day) })).join('');
         const hiddenRounds = d.knockout_hidden_rounds || [];
-        if (ko.length || hiddenRounds.length) {
-          html += `<div class="pp-h" style="margin-top:18px">Knockout picks <small>${kPts} pt${kPts === 1 ? '' : 's'}</small></div>`;
+        if (isWc || ko.length || hiddenRounds.length) {
+          html += `<div class="pp-h" style="margin-top:${isWc ? 4 : 18}px">${isWc ? 'Picks' : 'Knockout picks'} <small>${kPts} pt${kPts === 1 ? '' : 's'}</small></div>`;
           {
             let last = null;
             ko.forEach(p => {
-              if (p.round !== last) { if (last !== null) html += '</div>'; html += `<div class="pp-stage"><div>${KO_NAMES[p.round] || 'Round ' + p.round}</div>`; last = p.round; }
+              if (p.round !== last) { if (last !== null) html += '</div>'; html += `<div class="pp-stage"><div>${roundNames[p.round] || 'Round ' + p.round}</div>`; last = p.round; }
               const vs = p.player1 && p.player2 ? `${p.player1.name} v ${p.player2.name}` : '';
-              html += pickRow('', { ...p, vs, when: p.round === 5 ? 'Final' : 'Match ' + p.match_number });
+              const isFinal = isWc ? p.round === 7 : p.round === 5;
+              html += pickRow(isWc && p.group_letter ? `<span class="pp-g">${escapeHtml(p.group_letter)}</span>` : '', { ...p, vs, when: isFinal ? 'Final' : 'Match ' + p.match_number });
             });
             if (last !== null) html += '</div>';
           }
           hiddenRounds.forEach(h => { html += `<div class="pp-note"><i class="fas fa-lock" style="margin-right:6px"></i>${escapeHtml(h.name)} picks stay hidden until they close${h.closes_at ? ' (' + escapeHtml(fmtDeadline(h.closes_at)) + ')' : ''}.</div>`; });
+          if (isWc && !ko.length && !hiddenRounds.length) html += `<div class="pp-note">No picks yet.</div>`;
         }
         body.innerHTML = html;
       } catch (e) {
