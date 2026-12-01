@@ -365,6 +365,20 @@
     .wc-dot{ width:8px; height:8px; border-radius:50%; background:var(--gold); display:inline-block; }
     .wc-dot.need{ background:var(--gold); box-shadow:0 0 0 3px rgba(242,185,61,0.25); }
     .gs-tbd small{ font-size:11px; color:var(--text-faint); }
+    .wc-steps{ display:flex; flex-wrap:wrap; gap:5px; margin:6px 0 12px; }
+    .wc-step{ min-width:34px; height:34px; padding:0 8px; border-radius:8px; border:1px solid var(--border); background:var(--bg-card); color:var(--text-dim); font-family:var(--font-head); font-weight:700; font-size:14px; cursor:pointer; }
+    .wc-step.done{ border-color:rgba(34,197,94,0.55); color:var(--green); }
+    .wc-step.on{ background:var(--accent-2); border-color:var(--accent-2); color:#fff; }
+    .wc-step.review{ padding:0 12px; }
+    .wc-step-head{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-family:var(--font-head); }
+    .wc-step-head b{ font-size:22px; }
+    .wc-step-head span{ font-size:13px; color:var(--text-faint); }
+    .wc-one{ max-width:620px; margin:10px auto 0; }
+    .wc-one .gs-group{ background:var(--bg-card); }
+    .wc-nav{ display:grid; grid-template-columns:1fr 2fr; gap:10px; max-width:620px; margin:14px auto 4px; }
+    .wc-nav .btn-primary, .wc-nav .btn-secondary{ width:100%; }
+    .wc-rev{ width:100%; text-align:left; cursor:pointer; font:inherit; color:inherit; }
+    .wc-rev.missing{ border-style:dashed; border-color:rgba(242,185,61,0.6); }
     @media (max-width:640px){ .gs-grid{ grid-template-columns:1fr; } }
     @media (min-width:1024px){ .gs-grid{ grid-template-columns:repeat(4, minmax(0, 1fr)); } }
     .loading, .empty{ text-align:center; padding:40px; color:var(--text-dim); }
@@ -1451,12 +1465,12 @@
     }
 
     function wcSelectRound(r) { wcRound = r; wcShowAll = false; renderBracket(); }
-    function wcEdit(r) { wcEditing.add(r); renderBracket(); }
+    function wcEdit(r) { wcEditing.add(r); wcStep[r] = 0; renderBracket(); }
     function wcResetRound(r) {
       Object.keys(wcPicks).filter(k => k.startsWith(`${r}|`)).forEach(k => delete wcPicks[k]);
       wcMyPreds(r).forEach(p => { wcPicks[wcKey(r, p.match_number)] = { n: p.match_number, winner: p.predicted_winner_id, score: p.predicted_score }; });
     }
-    function wcCancel(r) { wcEditing.delete(r); wcResetRound(r); renderBracket(); }
+    function wcCancel(r) { wcEditing.delete(r); delete wcStep[r]; wcResetRound(r); renderBracket(); }
     function wcToggleShowAll() { wcShowAll = !wcShowAll; renderBracket(); }
 
     function wcTabsHtml(t) {
@@ -1467,6 +1481,69 @@
         else if (st === 'closed') dot = '<i class="fas fa-lock"></i>';
         return `<button type="button" class="wc-tab ${r === wcRound ? 'on' : ''} ${st}" onclick="wcSelectRound(${r})">${WC_TAB[r]} ${dot}</button>`;
       }).join('')}</div>`;
+    }
+
+    // ---- Step-by-step picking: one group (Rounds 1-3) or one match (Last 16 on) at a time,
+    // then a review list with one Submit button for the round. ----
+    const wcStep = {};   // round -> step index; steps.length = the review screen
+    function wcSteps(t, r) {
+      if (wcGrouped(r)) return WC_GROUPS.filter(g => wcRoundMatches(r).some(m => wcGroupOf(r, m.match_number) === g && wcPickable(t, m)));
+      return wcRoundMatches(r).filter(m => wcPickable(t, m)).map(m => m.match_number);
+    }
+    function wcStepPick(r, u) {
+      const p = wcPicks[`${r}|${u}`];
+      return p && p.winner && p.score ? p : null;
+    }
+    function wcStepLabel(r, u) { return wcGrouped(r) ? `Group ${u}` : r === 7 ? 'The Final' : `${WC_NAMES[r]} · Match ${u}`; }
+    function wcGo(r, i) {
+      wcStep[r] = i;
+      renderBracket();
+      const el = document.getElementById('wcStepTop');
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 140, behavior: 'smooth' });
+    }
+    function wcStartStep(t, r) {
+      const steps = wcSteps(t, r);
+      const firstMissing = steps.findIndex(u => !wcStepPick(r, u));
+      return firstMissing === -1 ? steps.length : firstMissing;
+    }
+    function wcStepperHtml(t, r, mine, closesTxt) {
+      const steps = wcSteps(t, r);
+      if (wcStep[r] == null || wcStep[r] > steps.length) wcStep[r] = wcStartStep(t, r);
+      const i = wcStep[r];
+      const done = steps.filter(u => wcStepPick(r, u)).length;
+      const chips = `<div class="wc-steps">${steps.map((u, k) => `<button type="button" class="wc-step ${k === i ? 'on' : ''} ${wcStepPick(r, u) ? 'done' : ''}" onclick="wcGo(${r},${k})">${wcGrouped(r) ? u : r === 7 ? 'F' : u}</button>`).join('')}<button type="button" class="wc-step review ${i === steps.length ? 'on' : ''}" onclick="wcGo(${r},${steps.length})"><i class="fas fa-list-check"></i> Review</button></div>`;
+      let html = `<div id="wcStepTop"></div>${chips}`;
+      if (i < steps.length) {
+        const u = steps[i];
+        const isLast = i === steps.length - 1;
+        const tip = wcGrouped(r)
+          ? (r === 3 ? 'This is the group final — tap who you think wins, then pick the score.' : `Choose <b>one</b> of the ${WC_COUNT[r] / 16} matches in this group: tap the player you think will win, then pick the score.`)
+          : 'Tap who you think wins, then pick the score.';
+        html += `<div class="wc-step-head"><b>${escapeHtml(wcStepLabel(r, u))}</b><span>${i + 1} of ${steps.length}</span></div>`;
+        html += `<div class="gs-hint" style="margin-top:8px;"><i class="fas fa-hand-pointer"></i> ${tip}</div>`;
+        html += `<div class="wc-one">${wcGrouped(r) ? wcGroupCardHtml(t, r, u, true) : `<div class="gs-group">${wcMatchHtml(t, r, u, true)}</div>`}</div>`;
+        const ok = !!wcStepPick(r, u);
+        html += `<div class="wc-nav">
+            ${i > 0 ? `<button class="btn-secondary" onclick="wcGo(${r},${i - 1})"><i class="fas fa-arrow-left"></i> Back</button>` : '<span></span>'}
+            <button class="btn-primary" onclick="wcGo(${r},${i + 1})" ${ok ? '' : 'disabled'}>${isLast ? 'Review My Picks' : wcGrouped(r) ? 'Next Group' : 'Next Match'} <i class="fas fa-arrow-right"></i></button>
+          </div>
+          <div class="submit-msg">${ok ? '' : `<span style="color:var(--text-faint);">Pick a winner and score to carry on${steps.length > 1 ? ' — or tap a letter above to jump to another' : ''}.</span>`}</div>`;
+      } else {
+        // Review: every step's pick, tap one to change it, then submit the round.
+        html += `<div class="wc-step-head"><b>Check your ${WC_NAMES[r]} picks</b><span>${done} of ${steps.length}</span></div>`;
+        html += `<div class="gl-list" style="margin-top:10px;">${steps.map((u, k) => {
+          const p = wcStepPick(r, u);
+          const badge = wcGrouped(r) ? `<span class="gl-g">${u}</span>` : '';
+          if (!p) return `<button type="button" class="gl-pick wc-rev missing" onclick="wcGo(${r},${k})">${badge}<div class="gl-t"><b>${escapeHtml(wcStepLabel(r, u))} — not picked</b><span>Tap to pick</span></div><div class="gl-res pend">Pick</div></button>`;
+          const m = wcMatch(r, p.n);
+          const opp = p.winner === m.player1_id ? m.player2_id : m.player1_id;
+          return `<button type="button" class="gl-pick wc-rev" onclick="wcGo(${r},${k})">${badge}${gsFlag(playerById(p.winner))}<div class="gl-t"><b>${escapeHtml(playerById(p.winner).name)} ${escapeHtml(p.score)}</b><span>v ${escapeHtml(playerById(opp).name)}${wcGrouped(r) ? ' · Match ' + p.n : ''}</span></div><div class="gl-res pend">Change</div></button>`;
+        }).join('')}</div>`;
+        html += `<button class="btn-primary" style="width:100%; margin:14px 0 4px;" onclick="saveWcPicks(${r})" ${done ? '' : 'disabled'}>Submit My ${WC_NAMES[r]} Picks (${done}/${steps.length})</button>
+          <div class="submit-msg" id="wcMsg">${done < steps.length ? `<span style="color:var(--gold);">${steps.length - done} still to pick — tap ${steps.length - done === 1 ? 'it' : 'them'} above. Any you don't pick score 0.</span>` : `<span style="color:var(--text-faint);">You can change them until they close${closesTxt ? ` (${escapeHtml(closesTxt)})` : ''}.</span>`}</div>`;
+      }
+      if (mine.length && wcEditing.has(r)) html += `<button class="btn-secondary" style="width:100%; margin:4px 0;" onclick="wcCancel(${r})"><i class="fas fa-xmark"></i> Cancel — Keep My Saved Picks</button>`;
+      return html;
     }
 
     function renderWorldChamps(t) {
@@ -1500,18 +1577,8 @@
         html += wcListHtml(r);
         html += `<button class="btn-secondary" style="width:100%; margin:12px 0 4px;" onclick="wcEdit(${r})"><i class="fas fa-pen"></i> Change My ${WC_NAMES[r]} Picks</button>`;
       } else if (state === 'open') {
-        const draft = Object.entries(wcPicks).filter(([k]) => k.startsWith(`${r}|`)).map(([, v]) => v);
-        const ready = draft.filter(p => p.winner && p.score && pickable.some(m => m.match_number === p.n)).length;
-        const half = draft.filter(p => p.winner && !p.score).length;
-        const want = grouped ? WC_GROUPS.filter(g => wcRoundMatches(r).some(m => wcGroupOf(r, m.match_number) === g && wcPickable(t, m))).length : pickable.length;
-        html += `<div class="gs-hint"><i class="fas fa-hand-pointer"></i> ${grouped
-          ? (r === 3 ? 'Each group has one match left — the group final. Tap who you think wins it, then pick the score.' : `In each group choose <b>one</b> of the ${WC_COUNT[r] / 16} matches: tap the player you think will win, then pick the score. Tap again to clear.`)
-          : `Pick the winner and exact score of ${WC_COUNT[r] === 1 ? 'the Final' : 'every match'}.`}
-          Save whenever you like — you can change picks until they close${closesTxt ? ` (<b>${escapeHtml(closesTxt)}</b>)` : ''}.${nh.known < nh.total ? ` <b>${nh.total - nh.known}</b> ${unit}${nh.total - nh.known === 1 ? '' : 's'} not known yet — ${nh.total - nh.known === 1 ? 'it opens' : 'they open'} once the players are known.` : ''}</div>`;
-        html += gridHtml(true);
-        html += `<button class="btn-primary" style="width:100%; margin:12px 0 4px;" onclick="saveWcPicks(${r})" ${half ? 'disabled' : ''}>${mine.length ? 'Update' : 'Save'} ${WC_NAMES[r]} Picks (${ready}/${want})</button>
-          <div class="submit-msg" id="wcMsg">${half ? `<span style="color:var(--gold);">Pick the winning score for every match you've picked.</span>` : ready < want ? `<span style="color:var(--gold);">${want - ready} ${unit}${want - ready === 1 ? '' : 's'} still to pick — no pick scores 0.</span>` : ''}</div>`;
-        if (mine.length && wcEditing.has(r)) html += `<button class="btn-secondary" style="width:100%; margin:4px 0;" onclick="wcCancel(${r})"><i class="fas fa-xmark"></i> Cancel — Keep My Saved Picks</button>`;
+        if (nh.known < nh.total) html += `<div class="gs-hint"><i class="fas fa-circle-info"></i> <b>${nh.total - nh.known}</b> ${unit}${nh.total - nh.known === 1 ? '' : 's'} not known yet — ${nh.total - nh.known === 1 ? 'it opens' : 'they open'} once the players are known. Picks close <b>${escapeHtml(closesTxt)}</b>.</div>`;
+        html += wcStepperHtml(t, r, mine, closesTxt);
       } else {
         if (mine.length && !wcShowAll) html += wcListHtml(r);
         else {
@@ -1841,6 +1908,7 @@
         if (isWorldChamps()) {
           wcPicks = {};
           wcEditing.clear();
+          Object.keys(wcStep).forEach(k => delete wcStep[k]);
           WC_ROUNDS.forEach(wcResetRound);
         }
         (bracketData.my_predictions || []).forEach(p => {
