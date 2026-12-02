@@ -376,64 +376,6 @@
     .wc-nav .btn-primary, .wc-nav .btn-secondary{ width:100%; justify-content:center; }
     .wc-review{ grid-template-columns:1fr !important; }
     .wc-rev.missing{ border-style:dashed; border-color:rgba(242,185,61,0.6); }
-    /* World Championship: desktop bracket + team panel */
-    .wcb-wrap{ overflow-x:auto; margin-top:14px; padding-bottom:6px; }
-    .wcb{ display:flex; align-items:flex-start; gap:0; min-width:1280px; }
-    .wcb-half{ display:flex; flex:1; }
-    .wcb-col{ display:flex; flex-direction:column; flex:none; width:86px; }
-    .wcb-col.final{ width:118px; }
-    .wcb-head{ height:26px; font-family:var(--font-head); font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--text-faint); text-align:center; }
-    .wcb-sec{ position:relative; }
-    .wcb-sec.odd{ background:rgba(59,130,246,0.07); }
-    .wcb-col.r1 .wcb-cell{ padding-left:20px; }
-    .wcb-half.right .wcb-col.r1 .wcb-cell{ padding-left:7px; padding-right:20px; }
-    .wcb-sec-l{ position:absolute; left:-2px; top:50%; transform:translate(-30%, -50%) rotate(-90deg); transform-origin:center; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--accent-2); white-space:nowrap; }
-    .wcb-half.right .wcb-sec-l{ left:auto; right:-2px; transform:translate(30%, -50%) rotate(90deg); }
-    .wcb-col.r1{ width:184px; }
-    .wcb-cell{ position:relative; display:flex; align-items:center; padding:0 7px; }
-    .wcb-m{ width:100%; border:1px solid var(--border); border-radius:6px; background:var(--bg-card); overflow:hidden; position:relative; z-index:1; }
-    /* connector lines: each later-round match joins its two feeders */
-    .wcb-col:not(.r1):not(.final) .wcb-cell::before{ content:''; position:absolute; top:25%; bottom:25%; width:7px; border:1px solid rgba(148,163,184,0.35); }
-    .wcb-half.left .wcb-col:not(.r1) .wcb-cell::before{ left:0; border-left:none; }
-    .wcb-half.right .wcb-col:not(.r1) .wcb-cell::before{ right:0; border-right:none; }
-    .wcb-p{ display:flex; align-items:center; gap:5px; height:19px; padding:0 5px; font-size:11.5px; white-space:nowrap; border-bottom:1px solid rgba(148,163,184,0.12); }
-    .wcb-p:last-child{ border-bottom:none; }
-    .wcb-p.tbd{ color:var(--text-faint); }
-    .wcb-n{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; }
-    .wcb-flag{ width:15px; height:10px; border-radius:2px; object-fit:cover; flex:none; }
-    .wcb-sc{ flex:none; font-weight:700; font-size:11px; color:var(--text-dim); }
-    .wcb-col.r1 .wcb-p[onclick]{ cursor:pointer; }
-    .wcb-col.r1 .wcb-p[onclick]:hover{ background:rgba(59,130,246,0.18); }
-    .wcb-p.off{ opacity:.28; text-decoration:line-through; cursor:not-allowed; }
-    .wcb-p.mine{ background:rgba(34,197,94,0.22); color:#fff; font-weight:700; }
-    .wcb-p.cap{ background:rgba(242,185,61,0.28); }
-    .wcb-p.cap .fa-star{ color:var(--gold); font-size:9px; }
-    .wcb-p.won{ font-weight:700; }
-    .wcb-p.lost{ opacity:.45; }
-    .wct-panel{ position:sticky; top:62px; z-index:5; background:var(--bg-panel, #0b1430); border:1px solid var(--accent-dim, rgba(59,130,246,.5)); border-radius:12px; padding:10px 12px; margin-top:10px; box-shadow:0 8px 24px rgba(0,0,0,.45); }
-    .wct-slots{ display:grid; grid-template-columns:repeat(8, minmax(0, 1fr)); gap:6px; margin-top:8px; }
-    .wct-slots{ align-items:start; }
-    .wct-slot{ border:1px solid var(--border); border-radius:8px; padding:6px 7px; background:var(--bg-card); min-width:0; height:76px; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-start; }
-    .wct-slot.empty{ border-style:dashed; opacity:.75; }
-    .wct-slot.cap{ border-color:var(--gold); }
-    .wct-slot small{ flex:none; display:block; font-size:10px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .wct-slot > span{ flex:none; display:block; margin-top:3px; font-size:11.5px; line-height:1.3; color:var(--text-faint); padding:0; }
-    .wct-name{ flex:none; display:flex; align-items:center; gap:5px; margin-top:3px; min-width:0; }
-    .wct-name b{ font-size:12.5px; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .wct-name .gl-flag{ width:20px; height:13px; }
-    .wct-x{ flex:none; background:none; border:none; color:var(--text-faint); cursor:pointer; padding:0 2px; }
-    .wct-cap{ margin-top:auto; width:100%; font-size:11px; font-weight:700; padding:3px 0; border-radius:6px; border:1px solid var(--border); background:transparent; color:var(--text-dim); cursor:pointer; display:block; text-align:center; }
-    .wct-cap.on{ background:rgba(242,185,61,0.2); border-color:var(--gold); color:var(--gold); }
-    .wct-act{ display:flex; align-items:center; justify-content:center; gap:10px; margin-top:8px; flex-wrap:wrap; }
-    .wct-act .btn-primary, .wct-act .btn-secondary{ width:auto; padding:9px 18px; }
-    .wc-tier{ flex:none; display:inline-flex; align-items:center; justify-content:center; min-width:16px; height:16px; padding:0 3px; border-radius:4px; font-size:9.5px; font-weight:800; color:#1a1200; }
-    .wc-tier.gold{ background:linear-gradient(180deg,#ffd76a,#d9a21b); }
-    .wc-tier.silver{ background:linear-gradient(180deg,#f1f4f8,#9aa6b5); color:#14181f; }
-    .wc-tier.bronze{ background:linear-gradient(180deg,#e6a46b,#a4612c); min-width:10px; height:10px; border-radius:50%; padding:0; }
-    .wct-slot.gold{ border-color:rgba(217,162,27,.55); }
-    .wct-slot.silver{ border-color:rgba(154,166,181,.6); }
-    .wct-slot.bronze{ border-color:rgba(164,97,44,.6); }
-    .wct-slot.cap{ border-color:var(--gold); box-shadow:0 0 0 1px var(--gold) inset; }
     .wci{ border:1px solid var(--accent-2); border-radius:12px; background:linear-gradient(180deg, rgba(59,130,246,0.14), rgba(59,130,246,0.04)); padding:14px 16px; margin:12px 0 10px; }
     .wci-text{ font-size:14.5px; line-height:1.55; color:var(--text); }
     .wci-title{ font-family:var(--font-head); font-size:20px; font-weight:700; margin-bottom:6px; }
@@ -451,20 +393,18 @@
     .wci-status.go{ color:var(--gold); } .wci-status.ok{ color:var(--green); }
     .wci-step-note{ font-size:13px; color:var(--text-dim); margin:0 0 4px; }
     @media (max-width:640px){ .wci-counts{ grid-template-columns:repeat(3, minmax(0,1fr)); } .wci-count b{ font-size:17px; } .wci-text{ font-size:13.5px; } }
-    /* World Championship on phones (and anything narrower than the desktop bracket): everything centred */
-    @media (max-width:1099px){
-      .wc-page{ text-align:center; }
-      .wc-page .wc-tab:first-child{ margin-left:auto; }
-      .wc-page .wc-tab:last-child{ margin-right:auto; }
-      .wc-page .wci-steps{ list-style:none; padding:0; }
-      .wc-page .wci-counts{ display:flex; flex-wrap:wrap; justify-content:center; }
-      .wc-page .wci-count{ flex:0 1 calc(33.333% - 6px); }
-      .wc-page .wc-step-head{ flex-direction:column; align-items:center; gap:2px; }
-      .wc-page .gs-round-title{ justify-content:center; }
-      .wc-page .gs-hint, .wc-page .gs-wait{ justify-content:center; text-align:center; }
-      .wc-page .gl-stats{ justify-content:center; }
-    }
-    /* phone team steps */
+    /* World Championship: same layout on phone and desktop, everything centred */
+    .wc-page{ max-width:640px; margin:0 auto; text-align:center; }
+    .wc-page .wc-tab:first-child{ margin-left:auto; }
+    .wc-page .wc-tab:last-child{ margin-right:auto; }
+    .wc-page .wci-steps{ list-style:none; padding:0; }
+    .wc-page .wci-counts{ display:flex; flex-wrap:wrap; justify-content:center; }
+    .wc-page .wci-count{ flex:0 1 calc(33.333% - 6px); }
+    .wc-page .wc-step-head{ flex-direction:column; align-items:center; gap:2px; }
+    .wc-page .gs-round-title{ justify-content:center; }
+    .wc-page .gs-hint, .wc-page .gs-wait{ justify-content:center; text-align:center; }
+    .wc-page .gl-stats{ justify-content:center; }
+    /* team steps (phone and desktop) */
     .wct-list{ display:flex; flex-direction:column; gap:6px; margin-top:10px; }
     .wct-row{ display:flex; flex-direction:column; align-items:center; gap:4px; width:100%; text-align:center; padding:10px 34px; border-radius:10px; border:1px solid var(--border); background:var(--bg-card); color:inherit; font:inherit; cursor:pointer; position:relative; }
     .wct-row b{ display:block; font-size:16px; }
@@ -491,6 +431,12 @@
     .wct-row.gold small.why, .wct-row.silver small.why, .wct-row.bronze small.why{ color:#333; }
     .wct-row.gold.on, .wct-row.silver.on, .wct-row.bronze.on{ border:3px solid var(--green); box-shadow:0 0 0 2px rgba(34,197,94,.35); padding:8px 32px; }
     .wct-row.gold.off, .wct-row.silver.off, .wct-row.bronze.off{ opacity:.35; filter:grayscale(.6); }
+    .wct-row.static{ cursor:default; }
+    .wct-row.out{ opacity:.55; filter:grayscale(.5); }
+    .wct-capt{ display:inline-block; margin-top:4px; padding:3px 12px; border-radius:999px; background:#111; color:#ffd76a; font-size:13px; font-weight:800; }
+    .wct-res{ display:inline-block; margin-top:4px; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:800; color:#fff; background:#16a34a; }
+    .wct-res.out{ background:#b91c1c; }
+    .wct-savenote{ padding:10px 12px; border-radius:10px; background:rgba(59,130,246,.15); border:1px solid var(--accent-2); font-size:15px; font-weight:600; }
     @media (max-width:640px){ .gs-grid{ grid-template-columns:1fr; } }
     @media (min-width:1024px){ .gs-grid{ grid-template-columns:repeat(4, minmax(0, 1fr)); } }
     .loading, .empty{ text-align:center; padding:40px; color:var(--text-dim); }
@@ -1437,7 +1383,6 @@
     let wcShowRules = false;
 
     function isWorldChamps() { return !!(bracketData && bracketData.tournament && bracketData.tournament.bracket_type === 'world_champs'); }
-    function wcDesktop() { return window.matchMedia('(min-width: 1100px)').matches; }
     function wcMatch(r, n) { return getMatch(r, n) || { round: r, match_number: n }; }
     function wcRoundMatches(r) { return Array.from({ length: WC_COUNT[r] }, (_, i) => wcMatch(r, i + 1)); }
     function wcKnown(m) { return !!(m.player1_id && m.player2_id); }
@@ -1467,19 +1412,6 @@
       if (wcTierCount(tier, ignore) >= WC_TIERS[tier].n) return tier === 'bronze' ? "You've picked all 4 bronze players" : `You've picked both your ${tier} players`;
       return null;
     }
-    function wcTeamToggle(pid) {
-      const t = bracketData.tournament;
-      if (wcTeamLocked(t)) return;
-      if (wcTeam.players.includes(pid)) {
-        wcTeam.players = wcTeam.players.filter(x => x !== pid);
-        if (wcTeam.captain === pid) wcTeam.captain = null;
-      } else {
-        if (wcBlockReason(pid)) return;
-        wcTeam.players = wcTeam.players.concat(pid);
-      }
-      wcTeamDirty = true;
-      renderBracket();
-    }
     function wcSetCaptain(pid) { wcTeam.captain = wcTeam.captain === pid ? null : pid; wcTeamDirty = true; renderBracket(); }
     function wcTeamComplete() { return wcTeam.players.length === 8 && !!wcTeam.captain; }
     function wcResetTeam() { const s = wcSavedTeam(); wcTeam = s ? { players: s.players.slice(), captain: s.captain } : { players: [], captain: null }; wcTeamDirty = false; }
@@ -1492,10 +1424,6 @@
       const lost = ms.find(m => m.winner_id !== pid);
       const pts = wins.reduce((s, m) => s + (captain ? wcCaptainPts(p, WC_TEAM_PTS[m.round]) : WC_TEAM_PTS[m.round]), 0);
       return { wins: wins.length, outIn: lost ? lost.round : null, pts, throughToQf: wins.some(m => m.round === 4) };
-    }
-    function wcTierChip(p, withSeed) {
-      const t = wcTier(p);
-      return `<span class="wc-tier ${t}" title="${WC_TIERS[t].label}${p.seed ? ' · seed ' + p.seed : ' · unseeded'}">${withSeed && p.seed ? p.seed : ''}</span>`;
     }
 
     // The box at the top: what to pick, and how far you've got.
@@ -1540,77 +1468,7 @@
       }
     }
 
-    // ---- Desktop: the full draw as a bracket. Click players in Round 1 to build the team. ----
-    const WCB_SLOT = 46;   // height of one Round 1 match slot (px)
-    function wcbPlayerRow(pid, m, r, editable) {
-      if (!pid) return `<div class="wcb-p tbd"><span class="wcb-n">&nbsp;</span></div>`;
-      const p = playerById(pid);
-      const inTeam = wcTeam.players.includes(pid);
-      const cap = wcTeam.captain === pid;
-      const block = r === 1 && editable ? wcBlockReason(pid) : null;
-      const done = m.status === 'finished';
-      const cls = ['wcb-p', inTeam ? 'mine' : '', cap ? 'cap' : '', block ? 'off' : '', done && m.winner_id === pid ? 'won' : '', done && m.winner_id && m.winner_id !== pid ? 'lost' : ''].join(' ');
-      const click = r === 1 && editable && !block ? ` onclick="wcTeamToggle('${pid}')"` : '';
-      const title = block ? ` title="${escapeHtml(block)}"` : inTeam ? ` title="In your team — click to remove"` : r === 1 && editable ? ` title="Click to add to your team (${WC_TIERS[wcTier(p)].label})"` : '';
-      const flag = gsFlag(p).replace('gl-flag', 'wcb-flag');
-      const score = done && m.winning_score ? `<span class="wcb-sc">${escapeHtml(m.winning_score.split('-')[m.winner_id === pid ? 0 : 1])}</span>` : '';
-      // Later rounds are narrow: surname only (Littler, van Gerwen).
-      const shown = r === 1 ? p.name : (p.name.split(' ').slice(1).join(' ') || p.name);
-      return `<div class="${cls}"${click}${title}>${r === 1 ? wcTierChip(p, true) : ''}${flag}<span class="wcb-n" title="${escapeHtml(p.name)}">${cap ? '<i class="fas fa-star"></i> ' : ''}${escapeHtml(shown)}</span>${score}</div>`;
-    }
-    function wcbColumn(r, from, to, side, editable) {
-      const per = 8 / Math.pow(2, r - 1);   // matches of this round in one group of 16
-      let html = `<div class="wcb-col r${r} ${side}"><div class="wcb-head">${r === 4 ? 'Last 16' : r === 5 ? 'QF' : r === 6 ? 'SF' : 'Round ' + r}</div>`;
-      for (let n = from; n <= to; n++) {
-        const m = wcMatch(r, n);
-        const g = r <= 4 ? Math.ceil(n / per) : null;
-        if (r <= 4 && (n - 1) % per === 0) html += `<div class="wcb-sec ${g % 2 ? 'odd' : 'even'}">${r === 1 ? `<span class="wcb-sec-l">Group ${g}</span>` : ''}`;
-        html += `<div class="wcb-cell" style="height:${WCB_SLOT * Math.pow(2, r - 1)}px"><div class="wcb-m">${wcbPlayerRow(m.player1_id, m, r, editable)}${wcbPlayerRow(m.player2_id, m, r, editable)}</div></div>`;
-        if (r <= 4 && n % per === 0) html += `</div>`;
-      }
-      return html + `</div>`;
-    }
-    function wcBracketHtml(t, editable) {
-      const half = (side) => {
-        const cols = [];
-        for (let r = 1; r <= 6; r++) {
-          const cnt = WC_COUNT[r] / 2;
-          const from = side === 'left' ? 1 : cnt + 1;
-          cols.push(wcbColumn(r, from, from + cnt - 1, side, editable));
-        }
-        return `<div class="wcb-half ${side}">${(side === 'left' ? cols : cols.reverse()).join('')}</div>`;
-      };
-      const f = wcMatch(7, 1);
-      const final = `<div class="wcb-col final"><div class="wcb-head">Final</div><div class="wcb-cell" style="height:${WCB_SLOT * 32}px"><div class="wcb-m">${wcbPlayerRow(f.player1_id, f, 7, false)}${wcbPlayerRow(f.player2_id, f, 7, false)}</div></div></div>`;
-      return `<div class="wcb-wrap"><div class="wcb">${half('left')}${final}${half('right')}</div></div>`;
-    }
-    // The team panel that sits above the bracket (desktop): 2 gold, 2 silver, 4 bronze slots.
-    function wcTeamPanelHtml(t, editable) {
-      const team = wcTeam.players.map(playerById);
-      const slot = (tier, p) => {
-        const label = `${WC_TIERS[tier].icon} ${WC_TIERS[tier].label}`;
-        if (!p) return `<div class="wct-slot empty ${tier}"><small>${label}</small><span>Not picked</span></div>`;
-        const cap = wcTeam.captain === p.id;
-        const capBtn = editable
-          ? `<button type="button" class="wct-cap ${cap ? 'on' : ''}" onclick="wcSetCaptain('${p.id}')" title="Captain: ${WC_TIERS[tier].bonus}"><i class="fas fa-star"></i> ${cap ? 'Captain' : 'Captain'} · ${WC_TIERS[tier].bonus}</button>`
-          : cap ? `<span class="wct-cap on"><i class="fas fa-star"></i> Captain · ${WC_TIERS[tier].bonus}</span>` : '';
-        return `<div class="wct-slot ${tier} ${cap ? 'cap' : ''}"><small>${label} · Group ${wcGroupOf(p.id)}</small>
-            <div class="wct-name">${gsFlag(p)}<b>${escapeHtml(p.name)}</b>${editable ? `<button type="button" class="wct-x" title="Remove" onclick="wcTeamToggle('${p.id}')"><i class="fas fa-xmark"></i></button>` : ''}</div>
-            ${capBtn}
-          </div>`;
-      };
-      const of = tier => team.filter(p => wcTier(p) === tier);
-      const slots = [];
-      for (const tier of ['gold', 'silver', 'bronze']) { const ps = of(tier); for (let i = 0; i < WC_TIERS[tier].n; i++) slots.push(slot(tier, ps[i])); }
-      const saved = wcSavedTeam();
-      const action = editable ? `<div class="wct-act">
-            <button class="btn-primary" onclick="saveWcTeam()" ${wcTeamComplete() && (wcTeamDirty || !saved) ? '' : 'disabled'}><i class="fas fa-check"></i> ${saved ? 'Update My Team' : 'Save My Team'}</button>
-            ${saved && wcTeamDirty ? `<button class="btn-secondary" onclick="wcResetTeam(); renderBracket();">Undo changes</button>` : ''}
-            <span class="submit-msg" id="wcTeamMsg"></span></div>` : '';
-      return `<div class="wct-panel"><div class="wct-slots">${slots.join('')}</div>${action}</div>`;
-    }
-
-    // ---- Phone: pick the team step by step ----
+    // ---- Pick the team step by step (phone and desktop) ----
     // Steps 0-1 gold, 2-3 silver, 4-7 bronze (one from each group still free),
     // 8 captain, 9 check and save.
     const WC_STEP_TIERS = ['gold', 'gold', 'silver', 'silver', 'bronze', 'bronze', 'bronze', 'bronze'];
@@ -1669,7 +1527,7 @@
         ok = !!wcTeam.captain; next = 'Check My Team';
       } else {
         title = 'Your team';
-        body = wcTeamListHtml(t, false);
+        body = `<div class="wct-savenote"><i class="fas fa-arrow-down"></i> Check your team, then scroll down and press <b>Save My Team</b>.</div>` + wcTeamListHtml(t, false);
         ok = wcTeamComplete();
       }
       html += `<div class="wc-step-head"><b>${escapeHtml(title)}</b><span>${Math.min(i + 1, total)} of ${total}</span></div><div class="wc-one wct-list">${body}</div>`;
@@ -1714,21 +1572,20 @@
     }
     function wcCaptainAndNext(pid, next) { if (wcJustAdded) return; wcTeam.captain = pid; wcTeamDirty = true; wcShowAddedThen(pid, next); }
 
-    // The team as a list, with how each player is doing.
+    // The team as coloured cards (same look as when picking), with how each player is doing.
     function wcTeamListHtml(t, withStatus) {
       const order = { gold: 0, silver: 1, bronze: 2 };
       const team = wcTeam.players.map(playerById).sort((a, b) => order[wcTier(a)] - order[wcTier(b)] || (a.seed || 99) - (b.seed || 99));
-      return `<div class="gl-list wc-review">${team.map(p => {
+      return `<div class="wct-list">${team.map(p => {
         const cap = wcTeam.captain === p.id, tier = wcTier(p);
         const st = wcPlayerTeamStats(p.id, cap);
-        const label = `${WC_TIERS[tier].icon} ${WC_TIERS[tier].label}${p.seed ? ' · seed ' + p.seed : ''} · Group ${wcGroupOf(p.id)}${cap ? ` · <b style="color:var(--gold)">Captain ${WC_TIERS[tier].bonus}</b>` : ''}`;
         let res = '';
         if (withStatus) {
-          if (st.outIn) res = `<div class="gl-res loss"><em>${st.pts ? '+' + st.pts : '0'}</em>Out ${escapeHtml(WC_NAMES[st.outIn])}</div>`;
-          else if (st.throughToQf) res = `<div class="gl-res win"><em>+${st.pts}</em>In the QFs</div>`;
-          else res = `<div class="gl-res ${st.wins ? 'win' : 'pend'}"><em>${st.pts ? '+' + st.pts : '0'}</em>Still in</div>`;
+          if (st.outIn) res = `<span class="wct-res out">${st.pts ? '+' + st.pts + ' pts · ' : ''}Out ${escapeHtml(WC_NAMES[st.outIn])}</span>`;
+          else if (st.throughToQf) res = `<span class="wct-res in">+${st.pts} pts · In the QFs</span>`;
+          else res = `<span class="wct-res in">${st.pts ? '+' + st.pts + ' pts · ' : ''}Still in</span>`;
         }
-        return `<div class="gl-pick ${st.outIn ? 'loss' : ''}">${gsFlag(p)}<div class="gl-t"><b>${cap ? '<i class="fas fa-star" style="color:var(--gold)"></i> ' : ''}${escapeHtml(p.name)}</b><span>${label}</span></div>${res}</div>`;
+        return `<div class="wct-row ${tier} static ${st.outIn ? 'out' : ''}"><b>${escapeHtml(p.name)}</b>${gsFlag(p)}<small>${WC_TIERS[tier].icon} ${WC_TIERS[tier].label}${p.seed ? ' · Seed ' + p.seed : ''} · Group ${wcGroupOf(p.id)}</small>${cap ? `<span class="wct-capt">⭐ Captain · ${WC_TIERS[tier].bonus}</span>` : ''}${res}</div>`;
       }).join('')}</div>`;
     }
 
@@ -1877,11 +1734,7 @@
       if (wcView === 'team') {
         const locked = wcTeamLocked(t);
         const saved = wcSavedTeam();
-        if (wcDesktop()) {
-          if (!locked) html += wcTeamIntroHtml(t) + `<div class="gs-hint"><i class="fas fa-hand-pointer"></i> Click a player in <b>Round 1</b> of the bracket to add him to your team — click again to remove him. Greyed-out players can't be picked: hover over one to see why.</div>`;
-          else if (!saved) html += `<div class="gs-wait"><i class="fas fa-lock"></i> Teams locked when the tournament started — you didn't pick one.</div>`;
-          html += wcTeamPanelHtml(t, !locked) + wcBracketHtml(t, !locked);
-        } else if (locked || (saved && !wcTeamEditing)) {
+        if (locked || (saved && !wcTeamEditing)) {
           if (!saved) html += `<div class="gs-wait"><i class="fas fa-lock"></i> Teams locked when the tournament started — you didn't pick one.</div>`;
           else {
             html += `<div class="gs-hint"><i class="fas fa-check" style="color:var(--green);"></i> ${locked ? 'Your team — points for every win up to the Last 16.' : `Team saved. You can change it until <b>${escapeHtml(fmtWhen(t.closes_at))}</b>.`}</div>`;
@@ -1918,15 +1771,6 @@
         return gsListRow('', p.predicted_winner_id, p.predicted_score, 'v ' + playerById(opp).name, m.status === 'finished' ? m.winner_id : null, m.winning_score, r === 7 ? 'Final' : `Match ${p.match_number}`, p.points_earned);
       }).join('')}</div>`;
     }
-    // Desktop/phone layouts differ, so redraw when the window crosses the line.
-    let wcWasDesktop = null;
-    window.addEventListener('resize', () => {
-      if (!isWorldChamps()) return;
-      const d = wcDesktop();
-      if (wcWasDesktop !== null && d !== wcWasDesktop) renderBracket();
-      wcWasDesktop = d;
-    });
-
     function roundsIntro(locked) {
       let html = locked
         ? `<div class="card"><div class="submit-msg" style="color:var(--red);"><i class="fas fa-lock"></i> Predictions are locked — the bracket has started.</div></div>`
