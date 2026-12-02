@@ -416,7 +416,9 @@ function gbInitials(name){ return String(name || '?').trim().substring(0, 2).toU
           else html += team.map(x => {
             const p = x.player || {};
             const st = x.out_in ? `Out ${escapeHtml(x.out_in)}` : 'Still in';
-            return `<div class="pp-pick ${x.out_in ? 'loss' : x.points ? 'win' : ''}">${flagImg(p)}<div class="pp-t"><b>${x.captain ? '<i class="fas fa-star" style="color:var(--gold)"></i> ' : ''}${escapeHtml(p.name || 'TBD')}</b><span>${p.seed ? 'Seed ' + p.seed : 'Unseeded'}${x.captain ? ' · Captain ×2' : ''} · ${st}</span></div><div class="pp-res ${x.out_in ? 'loss' : 'win'}"><em>${x.points ? '+' + x.points : '0'}</em>${x.wins} win${x.wins === 1 ? '' : 's'}</div></div>`;
+            const tier = { gold: '🥇 Gold', silver: '🥈 Silver', bronze: '🥉 Bronze' }[x.tier] || '';
+            const bonus = { gold: '+1 per win', silver: '+2 per win', bronze: 'double' }[x.tier] || '';
+            return `<div class="pp-pick ${x.out_in ? 'loss' : x.points ? 'win' : ''}">${flagImg(p)}<div class="pp-t"><b>${x.captain ? '<i class="fas fa-star" style="color:var(--gold)"></i> ' : ''}${escapeHtml(p.name || 'TBD')}</b><span>${tier}${p.seed ? ' · seed ' + p.seed : ''}${x.captain ? ' · Captain ' + bonus : ''} · ${st}</span></div><div class="pp-res ${x.out_in ? 'loss' : 'win'}"><em>${x.points ? '+' + x.points : '0'}</em>${x.wins} win${x.wins === 1 ? '' : 's'}</div></div>`;
           }).join('');
         }
         else if (d.group_hidden) html += `<div class="pp-note"><i class="fas fa-lock" style="margin-right:6px"></i>Group picks stay hidden until picks close (${escapeHtml(fmtDeadline(d.group_closes_at))}).</div>`;

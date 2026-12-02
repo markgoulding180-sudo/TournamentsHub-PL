@@ -115,3 +115,27 @@ $$;
 
 revoke all on function darts.wc_team_points(uuid) from public, anon, authenticated;
 grant execute on function darts.wc_team_points(uuid) to service_role;
+
+-- 2 Dec 2026: gold / silver / bronze. A team is 2 gold (seeds 1-16), 2 silver
+-- (seeds 17-32) and 4 bronze (unseeded), one per group of 16. Any player can be
+-- captain: gold +1 per win, silver +2 per win, bronze double points.
+create or replace function darts.wc_team_points(p_entry uuid)
+returns int
+language sql
+stable
+set search_path = darts, public
+as $$
+  select coalesce(sum(
+           (case m.round when 1 then 2 when 2 then 3 when 3 then 4 when 4 then 6 else 0 end)
+         + case when m.winner_id::text = e.fantasy_team ->> 'captain'
+                then case when p.seed between 1 and 16 then 1
+                          when p.seed between 17 and 32 then 2
+                          else (case m.round when 1 then 2 when 2 then 3 when 3 then 4 when 4 then 6 else 0 end) end
+                else 0 end), 0)::int
+    from darts.tournament_entries e
+    join darts.matches m on m.tournament_id = e.tournament_id and m.round between 1 and 4 and m.status = 'finished'
+    join darts.players p on p.id = m.winner_id
+   where e.id = p_entry
+     and e.fantasy_team ? 'players'
+     and m.winner_id::text in (select jsonb_array_elements_text(e.fantasy_team -> 'players'));
+$$;

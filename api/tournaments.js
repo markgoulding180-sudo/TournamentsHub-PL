@@ -4264,9 +4264,9 @@ async function fetchAllRows(queryFactory, pageSize = 1000) {
         return res.status(200).json({ success: true, saved: list.length, removed: dropIds.length });
       }
 
-      // World Championship team: 8 players, one from each draw section, 4 seeds
-      // (one from each seed band) + 4 unseeded, captain one of the unseeded.
-      // Can be changed until entries close.
+      // World Championship team: 8 players, one from each group of 16 in the
+      // draw: 2 gold (seeds 1-16), 2 silver (17-32), 4 bronze (unseeded), and
+      // any one of them as captain. Can be changed until entries close.
       if (action === 'darts_wc_save_team') {
         const { tournament_id, captain_id } = req.body;
         const ids = Array.isArray(req.body.players) ? req.body.players.map(String) : [];
@@ -4285,13 +4285,11 @@ async function fetchAllRows(queryFactory, pageSize = 1000) {
         (players || []).forEach(p => { byId[p.id] = p; });
         if (ids.some(id => !byId[id] || !sectionOf[id])) return res.status(400).json({ error: "One of those players isn't in this tournament." });
         const sections = new Set(ids.map(id => sectionOf[id]));
-        if (sections.size !== 8) return res.status(400).json({ error: 'Pick one player from each of the 8 sections of the draw.' });
-        const seeded = ids.filter(id => byId[id].seed);
-        if (seeded.length !== 4) return res.status(400).json({ error: 'Pick 4 seeds and 4 unseeded players.' });
-        for (const [lo, hi] of DARTS_WC_POTS) {
-          if (seeded.filter(id => byId[id].seed >= lo && byId[id].seed <= hi).length !== 1) return res.status(400).json({ error: `Pick one seed from seeds ${lo}-${hi}.` });
+        if (sections.size !== 8) return res.status(400).json({ error: 'Pick one player from each of the 8 groups in the draw.' });
+        for (const [tier, n] of Object.entries(DARTS_WC_TIER_COUNT)) {
+          if (ids.filter(id => dartsWcTier(byId[id].seed) === tier).length !== n) return res.status(400).json({ error: 'Your team needs 2 gold, 2 silver and 4 bronze players.' });
         }
-        if (!captain_id || !ids.includes(String(captain_id)) || byId[captain_id].seed) return res.status(400).json({ error: 'Pick one of your unseeded players as captain.' });
+        if (!captain_id || !ids.includes(String(captain_id))) return res.status(400).json({ error: 'Pick one of your 8 players as captain.' });
         const team = { players: ids, captain: String(captain_id) };
         const { error: upErr } = await supabaseAdmin.schema('darts').from('tournament_entries').update({ fantasy_team: team }).eq('id', entry.id);
         if (upErr) return res.status(500).json({ error: upErr.message });
@@ -4467,9 +4465,9 @@ async function fetchAllRows(queryFactory, pageSize = 1000) {
               const wins = (allMatches || []).filter(k => k.round <= 4 && k.status === 'finished' && k.winner_id === pid);
               const lost = (allMatches || []).find(k => k.round <= 4 && k.status === 'finished' && (k.player1_id === pid || k.player2_id === pid) && k.winner_id !== pid);
               const cap = ft.captain === pid;
-              const pts = wins.reduce((s, k) => s + DARTS_WC_TEAM_PTS[k.round] * (cap ? 2 : 1), 0);
               const pp = (players || []).find(k => k.id === pid);
-              return { player: pp ? { name: pp.name, country: pp.country, seed: pp.seed || null } : null, captain: cap, wins: wins.length, out_in: lost ? DARTS_WC_NAMES[lost.round] : null, points: pts };
+              const pts = wins.reduce((s, k) => s + (cap ? dartsWcCaptainPts(pp && pp.seed, DARTS_WC_TEAM_PTS[k.round]) : DARTS_WC_TEAM_PTS[k.round]), 0);
+              return { player: pp ? { name: pp.name, country: pp.country, seed: pp.seed || null } : null, tier: dartsWcTier(pp && pp.seed), captain: cap, wins: wins.length, out_in: lost ? DARTS_WC_NAMES[lost.round] : null, points: pts };
             });
           }
           const { data: wu } = await supabaseAdmin.from('users').select('display_name, username').eq('id', entry.user_id).maybeSingle();
@@ -10316,11 +10314,12 @@ async function dartsGsPlaceGroupWinner(supabaseAdmin, tournament_id, letter, ord
 // ---- World Darts Championship (bracket_type 'world_champs') ----
 // 128 players, 7 rounds in fixed bracket order (64/32/16/8/4/2/1 matches).
 // Rounds 1-4 (down to the last 8) are a Pick-a-Team game: before entries close
-// each entry picks 8 players - one from each of the 8 draw sections of 16
-// (Round 1 matches 1-8 = Section 1, 9-16 = Section 2 ...) so no two of them can
-// meet before the quarter-finals: 4 seeds (one each from seeds 1-8, 9-16, 17-24,
-// 25-32) and 4 unseeded, one unseeded player as captain (double points). Team
-// points per win: R1 2, R2 3, R3 4, Last 16 6 (darts.wc_team_points).
+// each entry picks 8 players - one from each of the 8 groups of 16 in the draw
+// (Round 1 matches 1-8 = Group 1, 9-16 = Group 2 ...) so no two of them can meet
+// before the quarter-finals: 2 gold (seeds 1-16), 2 silver (seeds 17-32) and
+// 4 bronze (unseeded). Any one is captain: gold +1 per win, silver +2 per win,
+// bronze double. Team points per win: R1 2, R2 3, R3 4, Last 16 6
+// (darts.wc_team_points).
 // Quarter-finals, semi-finals and Final: winner + exact sets score picks, each
 // round opening once all its players are known and locking at its deadline
 // (round_closes_at, or matches.lock_at for one match).
@@ -10328,7 +10327,9 @@ async function dartsGsPlaceGroupWinner(supabaseAdmin, tournament_id, letter, ord
 const DARTS_WC_NAMES = { 1: 'Round 1', 2: 'Round 2', 3: 'Round 3', 4: 'Last 16', 5: 'Quarter-Finals', 6: 'Semi-Finals', 7: 'Final' };
 const DARTS_WC_PICK_ROUNDS = [5, 6, 7];
 const DARTS_WC_TEAM_PTS = { 1: 2, 2: 3, 3: 4, 4: 6 };
-const DARTS_WC_POTS = [[1, 8], [9, 16], [17, 24], [25, 32]];
+const DARTS_WC_TIER_COUNT = { gold: 2, silver: 2, bronze: 4 };
+function dartsWcTier(seed) { return seed >= 1 && seed <= 16 ? 'gold' : seed >= 17 && seed <= 32 ? 'silver' : 'bronze'; }
+function dartsWcCaptainPts(seed, base) { const t = dartsWcTier(seed); return t === 'gold' ? base + 1 : t === 'silver' ? base + 2 : base * 2; }
 function dartsWcSectionOf(r1MatchNumber) { return Math.ceil(r1MatchNumber / 8); }
 function dartsWcLockAt(tournament, m) {
   const d = m && m.lock_at ? new Date(m.lock_at) : dartsGsRoundClosesAt(tournament, m && m.round);
