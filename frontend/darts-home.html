@@ -462,21 +462,28 @@
       .wc-page .wc-step-head{ flex-direction:column; align-items:center; gap:2px; }
       .wc-page .gs-round-title{ justify-content:center; }
       .wc-page .gs-hint, .wc-page .gs-wait{ justify-content:center; text-align:center; }
-      .wc-page .wct-row{ justify-content:center; position:relative; padding-left:34px; padding-right:34px; }
-      .wc-page .wct-row > span:not(.wc-tier){ flex:0 1 auto; text-align:left; }
-      .wc-page .wct-row .fa-check{ position:absolute; right:14px; top:50%; transform:translateY(-50%); }
       .wc-page .gl-stats{ justify-content:center; }
     }
     /* phone team steps */
     .wct-list{ display:flex; flex-direction:column; gap:6px; margin-top:10px; }
-    .wct-row{ display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--bg-card); color:inherit; font:inherit; cursor:pointer; }
-    .wct-row > span:not(.wc-tier){ flex:1; min-width:0; }
-    .wct-row .wc-tier{ flex:none; }
-    .wct-row b{ display:block; font-size:15px; }
-    .wct-row small{ font-size:12px; color:var(--text-faint); }
+    .wct-row{ display:flex; flex-direction:column; align-items:center; gap:4px; width:100%; text-align:center; padding:10px 34px; border-radius:10px; border:1px solid var(--border); background:var(--bg-card); color:inherit; font:inherit; cursor:pointer; position:relative; }
+    .wct-row b{ display:block; font-size:16px; }
+    .wct-row .gl-flag{ width:30px; height:20px; }
+    .wct-row small{ font-size:12.5px; color:var(--text-dim); }
+    .wct-row small.why{ color:var(--text-faint); font-style:italic; }
     .wct-row.on{ border-color:var(--green); background:rgba(34,197,94,0.12); }
-    .wct-row.on .fa-check{ color:var(--green); }
+    .wct-row .fa-check{ position:absolute; right:14px; top:50%; transform:translateY(-50%); color:var(--green); }
     .wct-row.off{ opacity:.4; cursor:not-allowed; }
+    /* coloured cards: gold / silver / bronze, all with dark writing */
+    .wct-row.gold{ background:linear-gradient(180deg,#ffe08a,#e0aa2a); border-color:#b8860b; }
+    .wct-row.silver{ background:linear-gradient(180deg,#f4f6f9,#b7c0cc); border-color:#8a94a3; }
+    .wct-row.bronze{ background:linear-gradient(180deg,#eab486,#b8743f); border-color:#8a5328; }
+    .wct-row.gold, .wct-row.silver, .wct-row.bronze{ color:#111; }
+    .wct-row.gold small, .wct-row.silver small, .wct-row.bronze small{ color:#2a2a2a; }
+    .wct-row.gold small.why, .wct-row.silver small.why, .wct-row.bronze small.why{ color:#333; }
+    .wct-row.gold.on, .wct-row.silver.on, .wct-row.bronze.on{ border:3px solid var(--green); box-shadow:0 0 0 2px rgba(34,197,94,.35); padding:8px 32px; }
+    .wct-row.gold .fa-check, .wct-row.silver .fa-check, .wct-row.bronze .fa-check{ color:#0b7a33; font-size:18px; }
+    .wct-row.gold.off, .wct-row.silver.off, .wct-row.bronze.off{ opacity:.35; filter:grayscale(.6); }
     @media (max-width:640px){ .gs-grid{ grid-template-columns:1fr; } }
     @media (min-width:1024px){ .gs-grid{ grid-template-columns:repeat(4, minmax(0, 1fr)); } }
     .loading, .empty{ text-align:center; padding:40px; color:var(--text-dim); }
@@ -1605,7 +1612,12 @@
       const team = wcTeam.players.map(playerById);
       const i = Math.min(wcTeamStep, 9), total = 10;
       let html = `<div id="wcStepTop"></div><div class="wc-progress"><span style="width:${Math.round(i / total * 100)}%"></span></div>`;
-      const row = (p, on, reason, click, extra) => `<button type="button" class="wct-row ${on ? 'on' : ''} ${reason ? 'off' : ''}" ${reason ? 'disabled' : `onclick="${click}"`}>${wcTierChip(p, true)}${gsFlag(p)}<span><b>${escapeHtml(p.name)}</b><small>${extra || `${p.seed ? 'Seed ' + p.seed + ' · ' : ''}Group ${wcGroupOf(p.id)}`}${reason ? ' — ' + escapeHtml(reason) : ''}</small></span>${on ? '<i class="fas fa-check"></i>' : ''}</button>`;
+      // Name on top, flag under it, then colour · seed · group (and why, if it can't be picked).
+      const row = (p, on, reason, click, extra) => {
+        const tier = WC_TIERS[wcTier(p)];
+        const info = extra || `${tier.icon} ${tier.label}${p.seed ? ' · Seed ' + p.seed : ''} · Group ${wcGroupOf(p.id)}`;
+        return `<button type="button" class="wct-row ${wcTier(p)} ${on ? 'on' : ''} ${reason ? 'off' : ''}" ${reason ? 'disabled' : `onclick="${click}"`}><b>${escapeHtml(p.name)}</b>${gsFlag(p)}<small>${info}</small>${reason ? `<small class="why">${escapeHtml(reason)}</small>` : ''}${on ? '<i class="fas fa-check"></i>' : ''}</button>`;
+      };
       let title, body, ok, next = 'Next';
       if (i < 8) {
         const tier = WC_STEP_TIERS[i];
@@ -1632,7 +1644,7 @@
       } else if (i === 8) {
         title = '⭐ Pick your captain';
         body = `<div class="wci-step-note">Your captain scores extra: gold <b>+1 per win</b>, silver <b>+2 per win</b>, bronze <b>double points</b>.</div>` +
-          team.map(p => row(p, wcTeam.captain === p.id, null, `wcSetCaptain('${p.id}')`, `${WC_TIERS[wcTier(p)].label} · captain ${WC_TIERS[wcTier(p)].bonus}`)).join('');
+          team.map(p => row(p, wcTeam.captain === p.id, null, `wcSetCaptain('${p.id}')`, `${WC_TIERS[wcTier(p)].icon} ${WC_TIERS[wcTier(p)].label} · captain ${WC_TIERS[wcTier(p)].bonus}`)).join('');
         ok = !!wcTeam.captain; next = 'Check My Team';
       } else {
         title = 'Your team';
