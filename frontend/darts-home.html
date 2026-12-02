@@ -436,6 +436,9 @@
     .wct-slot.cap{ border-color:var(--gold); box-shadow:0 0 0 1px var(--gold) inset; }
     .wci{ border:1px solid var(--accent-2); border-radius:12px; background:linear-gradient(180deg, rgba(59,130,246,0.14), rgba(59,130,246,0.04)); padding:14px 16px; margin:12px 0 10px; }
     .wci-text{ font-size:14.5px; line-height:1.55; color:var(--text); }
+    .wci-title{ font-family:var(--font-head); font-size:20px; font-weight:700; margin-bottom:6px; }
+    .wci-steps{ margin:0; padding-left:22px; display:flex; flex-direction:column; gap:5px; }
+    .wci-steps li{ padding-left:2px; }
     .wci-text small{ display:block; margin-top:6px; font-size:12.5px; color:var(--text-dim); }
     .wci-counts{ display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:8px; margin-top:12px; }
     .wci-count{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 6px; border-radius:10px; border:1px solid var(--border); background:var(--bg-card); position:relative; text-align:center; }
@@ -448,6 +451,22 @@
     .wci-status.go{ color:var(--gold); } .wci-status.ok{ color:var(--green); }
     .wci-step-note{ font-size:13px; color:var(--text-dim); margin:0 0 4px; }
     @media (max-width:640px){ .wci-counts{ grid-template-columns:repeat(3, minmax(0,1fr)); } .wci-count b{ font-size:17px; } .wci-text{ font-size:13.5px; } }
+    /* World Championship on phones (and anything narrower than the desktop bracket): everything centred */
+    @media (max-width:1099px){
+      .wc-page{ text-align:center; }
+      .wc-page .wc-tab:first-child{ margin-left:auto; }
+      .wc-page .wc-tab:last-child{ margin-right:auto; }
+      .wc-page .wci-steps{ list-style:none; padding:0; }
+      .wc-page .wci-counts{ display:flex; flex-wrap:wrap; justify-content:center; }
+      .wc-page .wci-count{ flex:0 1 calc(33.333% - 6px); }
+      .wc-page .wc-step-head{ flex-direction:column; align-items:center; gap:2px; }
+      .wc-page .gs-round-title{ justify-content:center; }
+      .wc-page .gs-hint, .wc-page .gs-wait{ justify-content:center; text-align:center; }
+      .wc-page .wct-row{ justify-content:center; position:relative; padding-left:34px; padding-right:34px; }
+      .wc-page .wct-row > span:not(.wc-tier){ flex:0 1 auto; text-align:left; }
+      .wc-page .wct-row .fa-check{ position:absolute; right:14px; top:50%; transform:translateY(-50%); }
+      .wc-page .gl-stats{ justify-content:center; }
+    }
     /* phone team steps */
     .wct-list{ display:flex; flex-direction:column; gap:6px; margin-top:10px; }
     .wct-row{ display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--bg-card); color:inherit; font:inherit; cursor:pointer; }
@@ -1478,9 +1497,13 @@
       else status = `<div class="wci-status"><i class="fas fa-hand-pointer"></i> ${8 - wcTeam.players.length} more player${8 - wcTeam.players.length === 1 ? '' : 's'} to pick.</div>`;
       return `<div class="wci">
           <div class="wci-text">
-            <b>Pick your team for the World Championship.</b> Your team scores points every time one of your players wins, up to the Last 16. After that, you pick every game.
-            <br>You need <b>2 gold</b>, <b>2 silver</b> and <b>4 bronze</b> players — <b>one from each of the 8 groups</b> in the draw, so your players can never knock each other out. Then make one of them your <b>captain</b>: gold <b>+1 per win</b>, silver <b>+2 per win</b>, bronze <b>double points</b>.
-            <br><small>${WC_TIERS.gold.icon} Gold = seeds 1–16 · ${WC_TIERS.silver.icon} Silver = seeds 17–32 · ${WC_TIERS.bronze.icon} Bronze = unseeded</small>
+            <div class="wci-title">Pick your team</div>
+            <ol class="wci-steps">
+              <li>Pick <b>8 players</b>: 2 🥇 gold, 2 🥈 silver, 4 🥉 bronze.</li>
+              <li><b>1 player</b> from each group.</li>
+              <li>Pick a <b>captain</b>: gold +1, silver +2, bronze double.</li>
+              <li>Your players score every time they win.</li>
+            </ol>
           </div>
           <div class="wci-counts">${pill('gold')}${pill('silver')}${pill('bronze')}
             <div class="wci-count ${groups === 8 ? 'full' : ''}"><span>Groups</span><b>${groups} of 8</b>${groups === 8 ? '<i class="fas fa-check"></i>' : ''}</div>
@@ -1838,7 +1861,7 @@
           html += `<div class="gs-grid">${wcRoundMatches(r).map(m => wcPickCardHtml(t, r, m.match_number, false)).join('')}</div>`;
         }
       }
-      document.getElementById('root').innerHTML = html;
+      document.getElementById('root').innerHTML = `<div class="wc-page">${html}</div>`;
     }
     function wcPickListHtml(r) {
       return `<div class="gl-list">${wcMyPreds(r).sort((a, b) => a.match_number - b.match_number).map(p => {
