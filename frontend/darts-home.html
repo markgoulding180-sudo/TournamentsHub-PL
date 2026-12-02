@@ -1654,11 +1654,13 @@
         } else {
           opts = opts.sort((a, b) => a.seed - b.seed);
           title = `${WC_TIERS[tier].icon} Pick your ${ord} ${tier} player`;
-          body = `<div class="wci-step-note">${tier === 'gold' ? 'Gold = seeds 1–16.' : 'Silver = seeds 17–32.'} Greyed-out players are in a group you've already used.</div>`;
+          body = `<div class="wci-step-note">${tier === 'gold' ? 'Gold = seeds 1–16.' : 'Silver = seeds 17–32.'} Players from groups you've already used aren't shown.</div>`;
         }
         // Picked in another step: shown in full colour, marked, and can't be added again.
         const taken = p => !(chosen && chosen.id === p.id) && wcTeam.players.includes(p.id);
-        body += opts.map(p => row(p, chosen && chosen.id === p.id, taken(p) ? null : (chosen && chosen.id === p.id ? null : wcBlockReason(p.id, chosen && chosen.id)), pickAct(p, chosen), null, taken(p))).join('');
+        // Only players you can pick (or have picked) are listed; ones that clash with your team are left out.
+        body += opts.filter(p => taken(p) || (chosen && chosen.id === p.id) || !wcBlockReason(p.id, chosen && chosen.id))
+          .map(p => row(p, chosen && chosen.id === p.id, null, pickAct(p, chosen), null, taken(p))).join('');
         ok = !!chosen;
       } else if (i === 8) {
         title = '⭐ Pick your captain';
