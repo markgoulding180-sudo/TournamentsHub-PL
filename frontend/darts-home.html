@@ -1801,7 +1801,7 @@
 
     function renderWorldChamps(t) {
       if (!wcView) wcView = wcDefaultView(t);
-      let html = wcTabsHtml(t) + wcRulesHtml(t) + wcStatsHtml(t);
+      let html = wcTabsHtml(t) + wcStatsHtml(t);
       if (wcView === 'team') {
         const locked = wcTeamLocked(t);
         const saved = wcSavedTeam();
