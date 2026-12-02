@@ -1614,7 +1614,7 @@
     // Steps 0-1 gold, 2-3 silver, 4-7 bronze (one from each group still free),
     // 8 captain, 9 check and save.
     const WC_STEP_TIERS = ['gold', 'gold', 'silver', 'silver', 'bronze', 'bronze', 'bronze', 'bronze'];
-    function wcGoTeam(i) { wcTeamStep = i; wcExpanded = null; renderBracket(); const el = document.getElementById('wcStepTop'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 140, behavior: 'smooth' }); }
+    function wcGoTeam(i, stay) { const y = window.scrollY; wcTeamStep = i; wcExpanded = null; renderBracket(); if (stay) { window.scrollTo(0, y); return; } const el = document.getElementById('wcStepTop'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 140, behavior: 'smooth' }); }
     function wcTeamStepsHtml(t) {
       const team = wcTeam.players.map(playerById);
       const i = Math.min(wcTeamStep, 9), total = 10;
@@ -1691,9 +1691,9 @@
     let wcJustAdded = null;
     function wcShowAddedThen(pid, next) {
       wcJustAdded = pid; wcExpanded = null;
-      renderBracket();
+      const y = window.scrollY; renderBracket(); window.scrollTo(0, y);
       const step = wcTeamStep;
-      setTimeout(() => { wcJustAdded = null; if (wcTeamStep === step) wcGoTeam(next); else renderBracket(); }, 2000);
+      setTimeout(() => { wcJustAdded = null; if (wcTeamStep === step) wcGoTeam(next, true); else renderBracket(); }, 2000);
     }
     function wcAddInStep(pid, current, next) {
       if (wcJustAdded) return;
