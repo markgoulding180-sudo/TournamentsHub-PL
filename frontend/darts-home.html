@@ -472,8 +472,14 @@
     .wct-row small{ font-size:12.5px; color:var(--text-dim); }
     .wct-row small.why{ color:var(--text-faint); font-style:italic; }
     .wct-row.on{ border-color:var(--green); background:rgba(34,197,94,0.12); }
-    .wct-row .fa-check{ position:absolute; right:14px; top:50%; transform:translateY(-50%); color:var(--green); }
     .wct-row.off{ opacity:.4; cursor:not-allowed; }
+    .wct-row.taken{ cursor:default; }
+    .wct-taken{ display:inline-block; margin-top:4px; padding:3px 10px; border-radius:999px; background:#16a34a; color:#fff; font-size:12px; font-weight:800; }
+    .wct-tick{ position:absolute; top:10px; right:10px; width:30px; height:30px; border-radius:50%; background:#16a34a; color:#fff; font-size:18px; font-weight:900; line-height:30px; text-align:center; border:2px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.45); }
+    .wct-row.open{ box-shadow:0 0 0 3px var(--accent-2); }
+    .wct-acts{ display:flex; flex-direction:column; gap:6px; width:100%; margin-top:8px; }
+    .wct-acts .btn-primary, .wct-acts .btn-secondary{ width:100%; justify-content:center; }
+    .wct-row.gold .wct-acts .btn-secondary, .wct-row.silver .wct-acts .btn-secondary, .wct-row.bronze .wct-acts .btn-secondary{ background:rgba(0,0,0,.75); color:#fff; border-color:rgba(0,0,0,.8); }
     /* coloured cards: gold / silver / bronze, all with dark writing */
     .wct-row.gold{ background:linear-gradient(180deg,#ffe08a,#e0aa2a); border-color:#b8860b; }
     .wct-row.silver{ background:linear-gradient(180deg,#f4f6f9,#b7c0cc); border-color:#8a94a3; }
@@ -482,7 +488,6 @@
     .wct-row.gold small, .wct-row.silver small, .wct-row.bronze small{ color:#2a2a2a; }
     .wct-row.gold small.why, .wct-row.silver small.why, .wct-row.bronze small.why{ color:#333; }
     .wct-row.gold.on, .wct-row.silver.on, .wct-row.bronze.on{ border:3px solid var(--green); box-shadow:0 0 0 2px rgba(34,197,94,.35); padding:8px 32px; }
-    .wct-row.gold .fa-check, .wct-row.silver .fa-check, .wct-row.bronze .fa-check{ color:#0b7a33; font-size:18px; }
     .wct-row.gold.off, .wct-row.silver.off, .wct-row.bronze.off{ opacity:.35; filter:grayscale(.6); }
     @media (max-width:640px){ .gs-grid{ grid-template-columns:1fr; } }
     @media (min-width:1024px){ .gs-grid{ grid-template-columns:repeat(4, minmax(0, 1fr)); } }
@@ -1607,17 +1612,26 @@
     // Steps 0-1 gold, 2-3 silver, 4-7 bronze (one from each group still free),
     // 8 captain, 9 check and save.
     const WC_STEP_TIERS = ['gold', 'gold', 'silver', 'silver', 'bronze', 'bronze', 'bronze', 'bronze'];
-    function wcGoTeam(i) { wcTeamStep = i; renderBracket(); const el = document.getElementById('wcStepTop'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 140, behavior: 'smooth' }); }
+    function wcGoTeam(i) { wcTeamStep = i; wcExpanded = null; renderBracket(); const el = document.getElementById('wcStepTop'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 140, behavior: 'smooth' }); }
     function wcTeamStepsHtml(t) {
       const team = wcTeam.players.map(playerById);
       const i = Math.min(wcTeamStep, 9), total = 10;
       let html = `<div id="wcStepTop"></div><div class="wc-progress"><span style="width:${Math.round(i / total * 100)}%"></span></div>`;
       // Name on top, flag under it, then colour · seed · group (and why, if it can't be picked).
-      const row = (p, on, reason, click, extra) => {
+      // A card: name, flag, colour/seed/group. Tap it to open it; the button on
+      // the card adds the player (or makes him captain) and moves to the next step.
+      const row = (p, on, reason, act, extra, taken) => {
         const tier = WC_TIERS[wcTier(p)];
+        if (taken) return `<div class="wct-row ${wcTier(p)} taken"><span class="wct-tick">✓</span><b>${escapeHtml(p.name)}</b>${gsFlag(p)}<small>${tier.icon} ${tier.label}${p.seed ? ' · Seed ' + p.seed : ''} · Group ${wcGroupOf(p.id)}</small><span class="wct-taken">✓ Already in your team</span></div>`;
         const info = extra || `${tier.icon} ${tier.label}${p.seed ? ' · Seed ' + p.seed : ''} · Group ${wcGroupOf(p.id)}`;
-        return `<button type="button" class="wct-row ${wcTier(p)} ${on ? 'on' : ''} ${reason ? 'off' : ''}" ${reason ? 'disabled' : `onclick="${click}"`}><b>${escapeHtml(p.name)}</b>${gsFlag(p)}<small>${info}</small>${reason ? `<small class="why">${escapeHtml(reason)}</small>` : ''}${on ? '<i class="fas fa-check"></i>' : ''}</button>`;
+        const open = wcExpanded === p.id && !reason;
+        let actions = '';
+        if (open) actions = on
+          ? `<div class="wct-acts"><button type="button" class="btn-primary" onclick="event.stopPropagation(); wcGoTeam(${i + 1})">Keep ${escapeHtml(p.name)} — Next <i class="fas fa-arrow-right"></i></button><button type="button" class="btn-secondary" onclick="event.stopPropagation(); ${act.remove}">${act.removeLabel}</button></div>`
+          : `<div class="wct-acts"><button type="button" class="btn-primary" onclick="event.stopPropagation(); ${act.add}">${act.addLabel} <i class="fas fa-arrow-right"></i></button></div>`;
+        return `<div class="wct-row ${wcTier(p)} ${on ? 'on' : ''} ${open ? 'open' : ''} ${reason ? 'off' : ''}" ${reason ? '' : `role="button" tabindex="0" onclick="wcExpand('${p.id}')"`}>${on ? '<span class="wct-tick">✓</span>' : ''}<b>${escapeHtml(p.name)}</b>${gsFlag(p)}<small>${info}</small>${reason ? `<small class="why">${escapeHtml(reason)}</small>` : ''}${actions}</div>`;
       };
+      const pickAct = (p, chosen) => ({ add: `wcAddInStep('${p.id}', ${chosen ? `'${chosen.id}'` : 'null'}, ${i + 1})`, addLabel: 'Add to my team', remove: `wcRemoveInStep('${p.id}')`, removeLabel: 'Remove' });
       let title, body, ok, next = 'Next';
       if (i < 8) {
         const tier = WC_STEP_TIERS[i];
@@ -1639,12 +1653,14 @@
           title = `${WC_TIERS[tier].icon} Pick your ${ord} ${tier} player`;
           body = `<div class="wci-step-note">${tier === 'gold' ? 'Gold = seeds 1–16.' : 'Silver = seeds 17–32.'} Greyed-out players are in a group you've already used.</div>`;
         }
-        body += opts.map(p => row(p, chosen && chosen.id === p.id, chosen && chosen.id === p.id ? null : wcBlockReason(p.id, chosen && chosen.id), `wcPickInStep('${p.id}', ${chosen ? `'${chosen.id}'` : 'null'})`)).join('');
+        // Picked in another step: shown in full colour, marked, and can't be added again.
+        const taken = p => !(chosen && chosen.id === p.id) && wcTeam.players.includes(p.id);
+        body += opts.map(p => row(p, chosen && chosen.id === p.id, taken(p) ? null : (chosen && chosen.id === p.id ? null : wcBlockReason(p.id, chosen && chosen.id)), pickAct(p, chosen), null, taken(p))).join('');
         ok = !!chosen;
       } else if (i === 8) {
         title = '⭐ Pick your captain';
         body = `<div class="wci-step-note">Your captain scores extra: gold <b>+1 per win</b>, silver <b>+2 per win</b>, bronze <b>double points</b>.</div>` +
-          team.map(p => row(p, wcTeam.captain === p.id, null, `wcSetCaptain('${p.id}')`, `${WC_TIERS[wcTier(p)].icon} ${WC_TIERS[wcTier(p)].label} · captain ${WC_TIERS[wcTier(p)].bonus}`)).join('');
+          team.map(p => row(p, wcTeam.captain === p.id, null, { add: `wcCaptainAndNext('${p.id}', 9)`, addLabel: 'Make captain', remove: `wcSetCaptain('${p.id}')`, removeLabel: 'Not captain' }, `${WC_TIERS[wcTier(p)].icon} ${WC_TIERS[wcTier(p)].label} · captain ${WC_TIERS[wcTier(p)].bonus}`)).join('');
         ok = !!wcTeam.captain; next = 'Check My Team';
       } else {
         title = 'Your team';
@@ -1653,7 +1669,7 @@
       }
       html += `<div class="wc-step-head"><b>${escapeHtml(title)}</b><span>${Math.min(i + 1, total)} of ${total}</span></div><div class="wc-one wct-list">${body}</div>`;
       if (i < 9) {
-        html += `<div class="wc-nav"><button class="btn-primary" onclick="wcGoTeam(${i + 1})" ${ok ? '' : 'disabled'}>Save — ${next} <i class="fas fa-arrow-right"></i></button>
+        html += `<div class="wc-nav"><button class="btn-primary" onclick="wcGoTeam(${i + 1})" ${ok ? '' : 'disabled'}>${next} <i class="fas fa-arrow-right"></i></button>
             ${i > 0 ? `<button class="btn-secondary" onclick="wcGoTeam(${i - 1})"><i class="fas fa-arrow-left"></i> Back</button>` : ''}</div>`;
       } else {
         html += `<div class="wc-nav"><button class="btn-primary" onclick="saveWcTeam()" ${ok ? '' : 'disabled'}><i class="fas fa-check"></i> Save My Team</button>
@@ -1663,19 +1679,25 @@
       if (wcSavedTeam() && wcTeamEditing) html += `<div class="wc-nav"><button class="btn-secondary" onclick="wcTeamEditing = false; wcResetTeam(); renderBracket();"><i class="fas fa-xmark"></i> Cancel — Keep My Saved Team</button></div>`;
       return html;
     }
-    // In a step, picking a player swaps out the one already chosen there.
-    function wcPickInStep(pid, current) {
-      if (current === pid) { wcTeam.players = wcTeam.players.filter(x => x !== pid); if (wcTeam.captain === pid) wcTeam.captain = null; }
-      else if (!wcBlockReason(pid, current)) {
-        if (current) {
-          const at = wcTeam.players.indexOf(current);
-          wcTeam.players[at] = pid;                       // keep its place, so step order stays the same
-          if (wcTeam.captain === current) wcTeam.captain = null;
-        } else if (!wcTeam.players.includes(pid)) wcTeam.players = wcTeam.players.concat(pid);
-      }
+    // Phone steps: open a card; add the player (swapping out this step's last pick) and move on.
+    let wcExpanded = null;
+    function wcExpand(pid) { wcExpanded = wcExpanded === pid ? null : pid; renderBracket(); }
+    function wcAddInStep(pid, current, next) {
+      if (wcBlockReason(pid, current) || (pid !== current && wcTeam.players.includes(pid))) return;
+      if (current && current !== pid) {
+        wcTeam.players[wcTeam.players.indexOf(current)] = pid;   // keep its place, so step order stays the same
+        if (wcTeam.captain === current) wcTeam.captain = null;
+      } else if (!wcTeam.players.includes(pid)) wcTeam.players = wcTeam.players.concat(pid);
       wcTeamDirty = true;
+      wcGoTeam(next);
+    }
+    function wcRemoveInStep(pid) {
+      wcTeam.players = wcTeam.players.filter(x => x !== pid);
+      if (wcTeam.captain === pid) wcTeam.captain = null;
+      wcTeamDirty = true; wcExpanded = null;
       renderBracket();
     }
+    function wcCaptainAndNext(pid, next) { wcTeam.captain = pid; wcTeamDirty = true; wcGoTeam(next); }
 
     // The team as a list, with how each player is doing.
     function wcTeamListHtml(t, withStatus) {
