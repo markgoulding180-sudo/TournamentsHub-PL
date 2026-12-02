@@ -4213,16 +4213,14 @@ async function fetchAllRows(queryFactory, pageSize = 1000) {
         return res.status(200).json({ success: true, saved: Object.keys(byNo).length });
       }
 
-      // World Championship picks for one round. The picks sent are the
-      // player's full set for that round: anything they had before that's
-      // still open and not sent is removed (so a group's pick can move to a
-      // different match). Matches open once both players are known and lock
-      // at their own time; locked picks are never touched. Rounds 1-3: at
-      // most one match per group. Saving part of a round is fine.
+      // World Championship quarter-final / semi-final / Final picks for one
+      // round. A round opens once every one of its players is known and locks
+      // at its deadline. The picks sent are the player's full set for that
+      // round: open picks not sent are removed; locked picks are never touched.
       if (action === 'darts_wc_submit_picks') {
         const { tournament_id, picks } = req.body;
         const round = Number(req.body.round);
-        if (!tournament_id || !Array.isArray(picks) || !DARTS_WC_ROUNDS.includes(round)) return res.status(400).json({ error: 'tournament_id, round and your picks are required' });
+        if (!tournament_id || !Array.isArray(picks) || !DARTS_WC_PICK_ROUNDS.includes(round)) return res.status(400).json({ error: 'Picks are for the quarter-finals, semi-finals and Final.' });
         const { data: tournament } = await supabaseAdmin.schema('darts').from('tournaments').select('*').eq('id', tournament_id).maybeSingle();
         if (!tournament || tournament.bracket_type !== 'world_champs') return res.status(400).json({ error: 'Tournament not found' });
         const { data: entry } = await supabaseAdmin.schema('darts').from('tournament_entries').select('id').eq('tournament_id', tournament_id).eq('user_id', user.id).maybeSingle();
@@ -4234,26 +4232,20 @@ async function fetchAllRows(queryFactory, pageSize = 1000) {
         (roundMatches || []).forEach(m => { byNo[m.match_number] = m; });
         const { data: existing } = await supabaseAdmin.schema('darts').from('predictions').select('*').eq('entry_id', entry.id).eq('round', round);
         const lockedPicks = (existing || []).filter(p => dartsWcLocked(tournament, byNo[p.match_number], now));
+        if ((roundMatches || []).some(m => !m.player1_id || !m.player2_id)) return res.status(400).json({ error: `${name} picks open once all the players are known.` });
         const scores = dartsValidScores(tournament, round) || [];
-        const grouped = DARTS_WC_GROUP_ROUNDS.includes(round);
-        const usedGroups = new Set(grouped ? lockedPicks.map(p => dartsWcGroupOf(round, p.match_number)) : []);
         const rows = {};
         for (const p of picks) {
           const mn = Number(p && p.match_number);
           const m = byNo[mn];
           if (!m) return res.status(400).json({ error: `One of your picks is for a match that isn't in ${name}.` });
-          const g = dartsWcGroupOf(round, mn);
-          const label = grouped ? `Group ${g}` : round === 7 ? 'The Final' : `${name} match ${mn}`;
+          const label = round === 7 ? 'The Final' : `${name} match ${mn}`;
           if (rows[mn]) return res.status(400).json({ error: `${label}: you picked the same match twice.` });
           if (!m.player1_id || !m.player2_id) return res.status(400).json({ error: `${label}: that match isn't known yet.` });
           if (dartsWcLocked(tournament, m, now)) {
             const same = lockedPicks.find(x => x.match_number === mn && x.predicted_winner_id === p.predicted_winner_id && x.predicted_score === p.predicted_score);
             if (same) continue;   // unchanged locked pick sent back - fine
             return res.status(403).json({ error: `${label}: picks for that match are closed. Nothing was saved.` });
-          }
-          if (grouped) {
-            if (usedGroups.has(g)) return res.status(400).json({ error: `${label}: pick just one match in each group. Nothing was saved.` });
-            usedGroups.add(g);
           }
           if (p.predicted_winner_id !== m.player1_id && p.predicted_winner_id !== m.player2_id) return res.status(400).json({ error: `${label}: your winner has to be one of the two players in that match.` });
           if (!scores.includes(p.predicted_score)) return res.status(400).json({ error: `${label}: pick the winning score too (${scores.join(', ')}).` });
@@ -4270,6 +4262,40 @@ async function fetchAllRows(queryFactory, pageSize = 1000) {
           if (upErr) return res.status(500).json({ error: upErr.message });
         }
         return res.status(200).json({ success: true, saved: list.length, removed: dropIds.length });
+      }
+
+      // World Championship team: 8 players, one from each draw section, 4 seeds
+      // (one from each seed band) + 4 unseeded, captain one of the unseeded.
+      // Can be changed until entries close.
+      if (action === 'darts_wc_save_team') {
+        const { tournament_id, captain_id } = req.body;
+        const ids = Array.isArray(req.body.players) ? req.body.players.map(String) : [];
+        if (!tournament_id) return res.status(400).json({ error: 'tournament_id is required' });
+        const { data: tournament } = await supabaseAdmin.schema('darts').from('tournaments').select('*').eq('id', tournament_id).maybeSingle();
+        if (!tournament || tournament.bracket_type !== 'world_champs') return res.status(400).json({ error: 'Tournament not found' });
+        if (tournament.closes_at && Date.now() >= new Date(tournament.closes_at).getTime()) return res.status(403).json({ error: 'Teams are locked — the tournament has started.' });
+        const { data: entry } = await supabaseAdmin.schema('darts').from('tournament_entries').select('id').eq('tournament_id', tournament_id).eq('user_id', user.id).maybeSingle();
+        if (!entry) return res.status(400).json({ error: 'Enter the tournament first, then pick your team.' });
+        if (ids.length !== 8 || new Set(ids).size !== 8) return res.status(400).json({ error: 'Pick 8 different players.' });
+        const { data: players } = await supabaseAdmin.schema('darts').from('players').select('id, name, seed').eq('tournament_id', tournament_id);
+        const { data: r1 } = await supabaseAdmin.schema('darts').from('matches').select('match_number, player1_id, player2_id').eq('tournament_id', tournament_id).eq('round', 1);
+        const sectionOf = {};
+        (r1 || []).forEach(m => { sectionOf[m.player1_id] = sectionOf[m.player2_id] = dartsWcSectionOf(m.match_number); });
+        const byId = {};
+        (players || []).forEach(p => { byId[p.id] = p; });
+        if (ids.some(id => !byId[id] || !sectionOf[id])) return res.status(400).json({ error: "One of those players isn't in this tournament." });
+        const sections = new Set(ids.map(id => sectionOf[id]));
+        if (sections.size !== 8) return res.status(400).json({ error: 'Pick one player from each of the 8 sections of the draw.' });
+        const seeded = ids.filter(id => byId[id].seed);
+        if (seeded.length !== 4) return res.status(400).json({ error: 'Pick 4 seeds and 4 unseeded players.' });
+        for (const [lo, hi] of DARTS_WC_POTS) {
+          if (seeded.filter(id => byId[id].seed >= lo && byId[id].seed <= hi).length !== 1) return res.status(400).json({ error: `Pick one seed from seeds ${lo}-${hi}.` });
+        }
+        if (!captain_id || !ids.includes(String(captain_id)) || byId[captain_id].seed) return res.status(400).json({ error: 'Pick one of your unseeded players as captain.' });
+        const team = { players: ids, captain: String(captain_id) };
+        const { error: upErr } = await supabaseAdmin.schema('darts').from('tournament_entries').update({ fantasy_team: team }).eq('id', entry.id);
+        if (upErr) return res.status(500).json({ error: upErr.message });
+        return res.status(200).json({ success: true, team });
       }
 
       // Admin: record a group match (winner + score, e.g. 5-3) and score
@@ -4426,16 +4452,31 @@ async function fetchAllRows(queryFactory, pageSize = 1000) {
               return;
             }
             const done = m.status === 'finished';
-            knockout.push({ round: x.round, match_number: x.match_number, group_letter: dartsWcGroupOf(x.round, x.match_number),
+            knockout.push({ round: x.round, match_number: x.match_number,
               pick: pl[x.predicted_winner_id] || null, predicted_score: x.predicted_score,
               player1: pl[m.player1_id] || null, player2: pl[m.player2_id] || null, status: done ? 'finished' : 'upcoming',
               winner: done ? (pl[m.winner_id] || null) : null, score: done ? m.winning_score : null, points_earned: x.points_earned });
           });
           knockout.sort((a, b) => a.round - b.round || a.match_number - b.match_number);
+          // The team: shown to others once entries have closed.
+          const teamLocked = tournament.closes_at && now >= new Date(tournament.closes_at).getTime();
+          const ft = entry.fantasy_team || null;
+          let team = null;
+          if (ft && Array.isArray(ft.players) && (isMine || teamLocked)) {
+            team = ft.players.map(pid => {
+              const wins = (allMatches || []).filter(k => k.round <= 4 && k.status === 'finished' && k.winner_id === pid);
+              const lost = (allMatches || []).find(k => k.round <= 4 && k.status === 'finished' && (k.player1_id === pid || k.player2_id === pid) && k.winner_id !== pid);
+              const cap = ft.captain === pid;
+              const pts = wins.reduce((s, k) => s + DARTS_WC_TEAM_PTS[k.round] * (cap ? 2 : 1), 0);
+              const pp = (players || []).find(k => k.id === pid);
+              return { player: pp ? { name: pp.name, country: pp.country, seed: pp.seed || null } : null, captain: cap, wins: wins.length, out_in: lost ? DARTS_WC_NAMES[lost.round] : null, points: pts };
+            });
+          }
           const { data: wu } = await supabaseAdmin.from('users').select('display_name, username').eq('id', entry.user_id).maybeSingle();
           return res.status(200).json({
             player: { name: (wu && (wu.display_name || wu.username)) || 'Unknown', entry_points: entry.entry_points || 0, is_me: isMine },
             format: 'world_champs', round_names: DARTS_WC_NAMES,
+            team, team_hidden: !team && !!ft, team_locks_at: tournament.closes_at,
             group: [], group_hidden: false, knockout,
             knockout_hidden_rounds: Object.values(hiddenByRound).sort((a, b) => a.round - b.round)
           });
@@ -10274,22 +10315,21 @@ async function dartsGsPlaceGroupWinner(supabaseAdmin, tournament_id, letter, ord
 
 // ---- World Darts Championship (bracket_type 'world_champs') ----
 // 128 players, 7 rounds in fixed bracket order (64/32/16/8/4/2/1 matches).
-// Rounds 1-3 are played inside 16 "groups" of 8: Round 1 matches 1-4 are
-// Group A, 5-8 Group B ... so Round 2 has 2 matches per group and Round 3
-// is each group's final; the group winner reaches the Last 16. Picks are
-// winner + exact sets score: Rounds 1-3 one match per group, Last 16 onwards
-// every match. A match's picks lock at matches.lock_at if set (e.g. Last 16
-// matches in different sessions), otherwise at round_closes_at[round].
+// Rounds 1-4 (down to the last 8) are a Pick-a-Team game: before entries close
+// each entry picks 8 players - one from each of the 8 draw sections of 16
+// (Round 1 matches 1-8 = Section 1, 9-16 = Section 2 ...) so no two of them can
+// meet before the quarter-finals: 4 seeds (one each from seeds 1-8, 9-16, 17-24,
+// 25-32) and 4 unseeded, one unseeded player as captain (double points). Team
+// points per win: R1 2, R2 3, R3 4, Last 16 6 (darts.wc_team_points).
+// Quarter-finals, semi-finals and Final: winner + exact sets score picks, each
+// round opening once all its players are known and locking at its deadline
+// (round_closes_at, or matches.lock_at for one match).
 // Results go through darts.wc_set_result (scores, totals, next round, prize).
-const DARTS_WC_ROUNDS = [1, 2, 3, 4, 5, 6, 7];
-const DARTS_WC_MATCHES = { 1: 64, 2: 32, 3: 16, 4: 8, 5: 4, 6: 2, 7: 1 };
 const DARTS_WC_NAMES = { 1: 'Round 1', 2: 'Round 2', 3: 'Round 3', 4: 'Last 16', 5: 'Quarter-Finals', 6: 'Semi-Finals', 7: 'Final' };
-const DARTS_WC_GROUP_ROUNDS = [1, 2, 3];
-function dartsWcGroupOf(round, matchNumber) {
-  if (!DARTS_WC_GROUP_ROUNDS.includes(round)) return null;
-  const perGroup = DARTS_WC_MATCHES[round] / 16;
-  return 'ABCDEFGHIJKLMNOP'[Math.floor((matchNumber - 1) / perGroup)] || null;
-}
+const DARTS_WC_PICK_ROUNDS = [5, 6, 7];
+const DARTS_WC_TEAM_PTS = { 1: 2, 2: 3, 3: 4, 4: 6 };
+const DARTS_WC_POTS = [[1, 8], [9, 16], [17, 24], [25, 32]];
+function dartsWcSectionOf(r1MatchNumber) { return Math.ceil(r1MatchNumber / 8); }
 function dartsWcLockAt(tournament, m) {
   const d = m && m.lock_at ? new Date(m.lock_at) : dartsGsRoundClosesAt(tournament, m && m.round);
   return d && !isNaN(d.getTime()) ? d : null;

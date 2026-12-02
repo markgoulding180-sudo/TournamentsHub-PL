@@ -406,13 +406,25 @@ function gbInitials(name){ return String(name || '?').trim().substring(0, 2).toU
             <div class="pp-stat"><b>${all.length - played}</b><span>To play</span></div>
           </div>`;
         if (!isWc) html += `<div class="pp-h">Group picks <small>${gPts} pt${gPts === 1 ? '' : 's'}</small></div>`;
-        if (isWc) { /* World Championship: every round is listed below */ }
+        if (isWc) {
+          // The team (Round 1 to the Last 16), then the QF/SF/Final picks below.
+          const team = d.team || [];
+          const tPts = team.reduce((s, x) => s + (x.points || 0), 0);
+          html += `<div class="pp-h">Team <small>${tPts} pt${tPts === 1 ? '' : 's'}</small></div>`;
+          if (d.team_hidden) html += `<div class="pp-note"><i class="fas fa-lock" style="margin-right:6px"></i>Teams stay hidden until entries close${d.team_locks_at ? ' (' + escapeHtml(fmtDeadline(d.team_locks_at)) + ')' : ''}.</div>`;
+          else if (!team.length) html += `<div class="pp-note">No team picked.</div>`;
+          else html += team.map(x => {
+            const p = x.player || {};
+            const st = x.out_in ? `Out ${escapeHtml(x.out_in)}` : 'Still in';
+            return `<div class="pp-pick ${x.out_in ? 'loss' : x.points ? 'win' : ''}">${flagImg(p)}<div class="pp-t"><b>${x.captain ? '<i class="fas fa-star" style="color:var(--gold)"></i> ' : ''}${escapeHtml(p.name || 'TBD')}</b><span>${p.seed ? 'Seed ' + p.seed : 'Unseeded'}${x.captain ? ' · Captain ×2' : ''} · ${st}</span></div><div class="pp-res ${x.out_in ? 'loss' : 'win'}"><em>${x.points ? '+' + x.points : '0'}</em>${x.wins} win${x.wins === 1 ? '' : 's'}</div></div>`;
+          }).join('');
+        }
         else if (d.group_hidden) html += `<div class="pp-note"><i class="fas fa-lock" style="margin-right:6px"></i>Group picks stay hidden until picks close (${escapeHtml(fmtDeadline(d.group_closes_at))}).</div>`;
         else if (!group.length) html += `<div class="pp-note">No group picks.</div>`;
         else html += group.map(p => pickRow(`<span class="pp-g">${escapeHtml(p.group_letter)}</span>`, { ...p, vs: p.opponent ? 'v ' + p.opponent.name : '', when: whenText(p.scheduled_day) })).join('');
         const hiddenRounds = d.knockout_hidden_rounds || [];
         if (isWc || ko.length || hiddenRounds.length) {
-          html += `<div class="pp-h" style="margin-top:${isWc ? 4 : 18}px">${isWc ? 'Picks' : 'Knockout picks'} <small>${kPts} pt${kPts === 1 ? '' : 's'}</small></div>`;
+          html += `<div class="pp-h" style="margin-top:18px">${isWc ? 'Picks' : 'Knockout picks'} <small>${kPts} pt${kPts === 1 ? '' : 's'}</small></div>`;
           {
             let last = null;
             ko.forEach(p => {

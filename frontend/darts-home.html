@@ -376,6 +376,72 @@
     .wc-nav .btn-primary, .wc-nav .btn-secondary{ width:100%; justify-content:center; }
     .wc-review{ grid-template-columns:1fr !important; }
     .wc-rev.missing{ border-style:dashed; border-color:rgba(242,185,61,0.6); }
+    /* World Championship: desktop bracket + team panel */
+    .wcb-wrap{ overflow-x:auto; margin-top:14px; padding-bottom:6px; }
+    .wcb{ display:flex; align-items:flex-start; gap:0; min-width:1280px; }
+    .wcb-half{ display:flex; flex:1; }
+    .wcb-col{ display:flex; flex-direction:column; flex:none; width:86px; }
+    .wcb-col.final{ width:118px; }
+    .wcb-head{ height:26px; font-family:var(--font-head); font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--text-faint); text-align:center; }
+    .wcb-sec{ position:relative; }
+    .wcb-sec.odd{ background:rgba(59,130,246,0.07); }
+    .wcb-col.r1 .wcb-cell{ padding-left:20px; }
+    .wcb-half.right .wcb-col.r1 .wcb-cell{ padding-left:7px; padding-right:20px; }
+    .wcb-sec-l{ position:absolute; left:-2px; top:50%; transform:translate(-30%, -50%) rotate(-90deg); transform-origin:center; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--accent-2); white-space:nowrap; }
+    .wcb-half.right .wcb-sec-l{ left:auto; right:-2px; transform:translate(30%, -50%) rotate(90deg); }
+    .wcb-col.r1{ width:184px; }
+    .wcb-cell{ position:relative; display:flex; align-items:center; padding:0 7px; }
+    .wcb-m{ width:100%; border:1px solid var(--border); border-radius:6px; background:var(--bg-card); overflow:hidden; position:relative; z-index:1; }
+    /* connector lines: each later-round match joins its two feeders */
+    .wcb-col:not(.r1):not(.final) .wcb-cell::before{ content:''; position:absolute; top:25%; bottom:25%; width:7px; border:1px solid rgba(148,163,184,0.35); }
+    .wcb-half.left .wcb-col:not(.r1) .wcb-cell::before{ left:0; border-left:none; }
+    .wcb-half.right .wcb-col:not(.r1) .wcb-cell::before{ right:0; border-right:none; }
+    .wcb-p{ display:flex; align-items:center; gap:5px; height:19px; padding:0 5px; font-size:11.5px; white-space:nowrap; border-bottom:1px solid rgba(148,163,184,0.12); }
+    .wcb-p:last-child{ border-bottom:none; }
+    .wcb-p.tbd{ color:var(--text-faint); }
+    .wcb-n{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+    .wcb-flag{ width:15px; height:10px; border-radius:2px; object-fit:cover; flex:none; }
+    .wcb-s{ flex:none; font-size:9.5px; font-weight:700; color:var(--gold); }
+    .wcb-sc{ flex:none; font-weight:700; font-size:11px; color:var(--text-dim); }
+    .wcb-col.r1 .wcb-p[onclick]{ cursor:pointer; }
+    .wcb-col.r1 .wcb-p[onclick]:hover{ background:rgba(59,130,246,0.18); }
+    .wcb-p.off{ opacity:.28; text-decoration:line-through; cursor:not-allowed; }
+    .wcb-p.mine{ background:rgba(34,197,94,0.22); color:#fff; font-weight:700; }
+    .wcb-p.cap{ background:rgba(242,185,61,0.28); }
+    .wcb-p.cap .fa-star{ color:var(--gold); font-size:9px; }
+    .wcb-p.won{ font-weight:700; }
+    .wcb-p.lost{ opacity:.45; }
+    .wct-panel{ position:sticky; top:118px; z-index:5; background:var(--bg-panel, #0b1430); border:1px solid var(--accent-dim, rgba(59,130,246,.5)); border-radius:12px; padding:10px 12px; margin-top:10px; box-shadow:0 8px 24px rgba(0,0,0,.45); }
+    .wct-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; font-family:var(--font-head); }
+    .wct-top b{ font-size:16px; }
+    .wct-secs{ font-size:12px; color:var(--text-faint); display:flex; gap:4px; align-items:center; }
+    .wct-secs span{ width:20px; height:20px; border-radius:5px; border:1px solid var(--border); display:inline-flex; align-items:center; justify-content:center; font-weight:700; }
+    .wct-secs span.on{ background:var(--green); border-color:var(--green); color:#04130a; }
+    .wct-slots{ display:grid; grid-template-columns:repeat(8, minmax(0, 1fr)); gap:6px; margin-top:8px; }
+    .wct-slots{ align-items:start; }
+    .wct-slot{ border:1px solid var(--border); border-radius:8px; padding:6px 7px; background:var(--bg-card); min-width:0; height:76px; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-start; }
+    .wct-slot.empty{ border-style:dashed; opacity:.75; }
+    .wct-slot.cap{ border-color:var(--gold); }
+    .wct-slot small{ display:block; font-size:10px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .wct-slot > span{ display:block; margin-top:3px; font-size:11.5px; line-height:1.3; color:var(--text-faint); padding:0; }
+    .wct-name{ display:flex; align-items:center; gap:5px; margin-top:3px; min-width:0; }
+    .wct-name b{ font-size:12.5px; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .wct-name .gl-flag{ width:20px; height:13px; }
+    .wct-x{ flex:none; background:none; border:none; color:var(--text-faint); cursor:pointer; padding:0 2px; }
+    .wct-cap{ margin-top:auto; width:100%; font-size:11px; font-weight:700; padding:3px 0; border-radius:6px; border:1px solid var(--border); background:transparent; color:var(--text-dim); cursor:pointer; display:block; text-align:center; }
+    .wct-cap.on{ background:rgba(242,185,61,0.2); border-color:var(--gold); color:var(--gold); }
+    .wct-act{ display:flex; align-items:center; justify-content:flex-end; gap:10px; margin-top:8px; flex-wrap:wrap; }
+    .wct-act .btn-primary, .wct-act .btn-secondary{ width:auto; padding:9px 18px; }
+    .wct-help{ flex:1; font-size:13px; color:var(--text-dim); }
+    /* phone team steps */
+    .wct-list{ display:flex; flex-direction:column; gap:6px; margin-top:10px; }
+    .wct-row{ display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--bg-card); color:inherit; font:inherit; cursor:pointer; }
+    .wct-row span{ flex:1; min-width:0; }
+    .wct-row b{ display:block; font-size:15px; }
+    .wct-row small{ font-size:12px; color:var(--text-faint); }
+    .wct-row.on{ border-color:var(--green); background:rgba(34,197,94,0.12); }
+    .wct-row.on .fa-check{ color:var(--green); }
+    .wct-row.off{ opacity:.4; cursor:not-allowed; }
     @media (max-width:640px){ .gs-grid{ grid-template-columns:1fr; } }
     @media (min-width:1024px){ .gs-grid{ grid-template-columns:repeat(4, minmax(0, 1fr)); } }
     .loading, .empty{ text-align:center; padding:40px; color:var(--text-dim); }
@@ -802,9 +868,9 @@
       }
       if (t.bracket_type === 'world_champs') {
         document.getElementById('heroEyebrow').textContent = 'Ally Pally · 128 Players';
-        document.getElementById('heroSub').textContent = 'One Match Per Group. Then Every Knockout Match.';
+        document.getElementById('heroSub').textContent = 'Pick a Team. Then Pick the Last 8.';
         const d = document.getElementById('heroDesc');
-        if (d) d.textContent = '128 players split into 16 groups of 8. Rounds 1 and 2: pick one match in every group — winner and exact sets score. Round 3: every group final. Then every match from the Last 16 to the Final.';
+        if (d) d.textContent = 'Pick a team of 8 — one player from each section of the draw, with an unseeded captain scoring double. Your players score every time they win up to the Last 16. Then pick the winner and score of every quarter-final, semi-final and the Final.';
       }
       if (t.hero_image) {
         const hero = document.querySelector('.hero');
@@ -1289,312 +1355,332 @@
     }
 
     // ================= WORLD CHAMPIONSHIP (128 players, 7 rounds) =================
-    // Rounds 1-3 are played inside 16 groups of 8 (Round 1 matches 1-4 = Group A ...):
-    // pick ONE match per group (winner + exact sets score). Round 3 is each group's
-    // final, so that's one pick per group too. From the Last 16 pick every match.
-    // Each match opens once both players are known and locks at its own time
-    // (matches.lock_at) or its round's deadline (tournament.round_closes_at).
-    const WC_ROUNDS = [1, 2, 3, 4, 5, 6, 7];
-    const WC_COUNT = { 1: 64, 2: 32, 3: 16, 4: 8, 5: 4, 6: 2, 7: 1 };
+    // Rounds 1-4 (down to the last 8): Pick-a-Team. Before entries close you pick 8
+    // players, one from each of the 8 sections of the draw (Round 1 matches 1-8 =
+    // Section 1 ...) so none of them can meet before the quarter-finals: 4 seeds (one
+    // each from seeds 1-8, 9-16, 17-24, 25-32) + 4 unseeded, one unseeded as captain
+    // (double points). Team points per win: R1 2, R2 3, R3 4, Last 16 6.
+    // Quarter-finals, semi-finals, Final: winner + exact score for every match, each
+    // round opening once all its players are known (one round per day).
     const WC_NAMES = { 1: 'Round 1', 2: 'Round 2', 3: 'Round 3', 4: 'Last 16', 5: 'Quarter-Finals', 6: 'Semi-Finals', 7: 'Final' };
-    const WC_TAB = { 1: 'Round 1', 2: 'Round 2', 3: 'Round 3', 4: 'Last 16', 5: 'QF', 6: 'SF', 7: 'Final' };
-    const WC_PTS = { 1: 2, 2: 2, 3: 2, 4: 3, 5: 5, 6: 8, 7: 13 };
-    const WC_EXACT = { 1: 3, 2: 3, 3: 3, 4: 3, 5: 5, 6: 8, 7: 13 };
-    const WC_GROUPS = 'ABCDEFGHIJKLMNOP'.split('');
-    let wcRound = null;             // round tab being looked at
-    let wcPicks = {};               // "r|key" -> { n: matchNumber, winner, score }; key = group letter (rounds 1-3) or match number
-    const wcEditing = new Set();    // rounds with saved picks the player is changing
-    let wcShowAll = false;          // closed round: show every match, not just my picks
+    const WC_COUNT = { 1: 64, 2: 32, 3: 16, 4: 8, 5: 4, 6: 2, 7: 1 };
+    const WC_PICK_ROUNDS = [5, 6, 7];
+    const WC_PTS = { 5: 5, 6: 8, 7: 13 };
+    const WC_TEAM_PTS = { 1: 2, 2: 3, 3: 4, 4: 6 };
+    const WC_POTS = [[1, 8], [9, 16], [17, 24], [25, 32]];
+    let wcView = null;              // 'team' or a pick round (5-7)
+    let wcTeam = { players: [], captain: null };   // team being picked (saved or not)
+    let wcTeamDirty = false;        // unsaved team changes
+    let wcTeamEditing = false;      // phone: changing a saved team
+    let wcTeamStep = 0;             // phone: step in the team picker
+    let wcPicks = {};               // "r|matchNumber" -> { n, winner, score }
+    const wcEditing = new Set();    // pick rounds being changed after saving
+    const wcStep = {};              // pick round -> step (one match per step; last = check list)
     let wcShowRules = false;
 
     function isWorldChamps() { return !!(bracketData && bracketData.tournament && bracketData.tournament.bracket_type === 'world_champs'); }
-    function wcGrouped(r) { return r <= 3; }
-    function wcGroupOf(r, n) { return wcGrouped(r) ? WC_GROUPS[Math.floor((n - 1) / (WC_COUNT[r] / 16))] : null; }
-    function wcKey(r, n) { return `${r}|${wcGrouped(r) ? wcGroupOf(r, n) : n}`; }
+    function wcDesktop() { return window.matchMedia('(min-width: 1100px)').matches; }
     function wcMatch(r, n) { return getMatch(r, n) || { round: r, match_number: n }; }
     function wcRoundMatches(r) { return Array.from({ length: WC_COUNT[r] }, (_, i) => wcMatch(r, i + 1)); }
+    function wcKnown(m) { return !!(m.player1_id && m.player2_id); }
     function wcLockAt(t, m) { const v = (m && m.lock_at) || (t.round_closes_at && t.round_closes_at[String(m.round)]); return v ? new Date(v) : null; }
     function wcLocked(t, m) { if (t.status === 'finished' || m.status === 'finished') return true; const at = wcLockAt(t, m); return !!(at && Date.now() >= at.getTime()); }
-    function wcKnown(m) { return !!(m.player1_id && m.player2_id); }
-    function wcPickable(t, m) { return wcKnown(m) && !wcLocked(t, m); }
     function wcMyPreds(r) { return (bracketData.my_predictions || []).filter(p => p.round === r); }
-    function wcScores(r) { return validScores(r) || []; }
-    function wcRoundOpensText(t, r) { const v = t.round_closes_at && t.round_closes_at[String(r)]; return v ? fmtWhen(v) : ''; }
+    function wcTeamLocked(t) { return !!(t.closes_at && Date.now() >= new Date(t.closes_at).getTime()); }
+    function wcSavedTeam() { const ft = bracketData.my_entry && bracketData.my_entry.fantasy_team; return ft && Array.isArray(ft.players) ? ft : null; }
 
-    // Open = something can be picked now; closed = deadline passed or results in; else waiting.
+    // ---- The draw: sections and seed bands ----
+    const wcSectionCache = {};
+    function wcSectionOf(pid) {
+      if (!wcSectionCache._built) {
+        wcRoundMatches(1).forEach(m => { wcSectionCache[m.player1_id] = wcSectionCache[m.player2_id] = Math.ceil(m.match_number / 8); });
+        wcSectionCache._built = true;
+      }
+      return wcSectionCache[pid] || null;
+    }
+    function wcPotOf(p) { return p && p.seed ? WC_POTS.findIndex(([lo, hi]) => p.seed >= lo && p.seed <= hi) : -1; }
+    function wcPotLabel(i) { return `Seeds ${WC_POTS[i][0]}–${WC_POTS[i][1]}`; }
+    // Why a player can't be added to the team right now (null = he can).
+    // ignore = a player being swapped out (phone steps), so he doesn't block his replacement.
+    function wcBlockReason(pid, ignore) {
+      if (wcTeam.players.includes(pid)) return null;
+      const p = playerById(pid), sec = wcSectionOf(pid);
+      const inTeam = wcTeam.players.filter(x => x !== ignore).map(playerById);
+      const clash = inTeam.find(x => wcSectionOf(x.id) === sec);
+      if (clash) return `Section ${sec} already has ${clash.name}`;
+      if (p.seed) { const pot = wcPotOf(p); if (inTeam.some(x => wcPotOf(x) === pot)) return `You already have a seed from ${wcPotLabel(pot).toLowerCase()}`; }
+      else if (inTeam.filter(x => !x.seed).length >= 4) return 'You already have 4 unseeded players';
+      return null;
+    }
+    function wcTeamToggle(pid) {
+      const t = bracketData.tournament;
+      if (wcTeamLocked(t)) return;
+      if (wcTeam.players.includes(pid)) {
+        wcTeam.players = wcTeam.players.filter(x => x !== pid);
+        if (wcTeam.captain === pid) wcTeam.captain = null;
+      } else {
+        if (wcBlockReason(pid)) return;
+        wcTeam.players = wcTeam.players.concat(pid);
+      }
+      wcTeamDirty = true;
+      renderBracket();
+    }
+    function wcSetCaptain(pid) { wcTeam.captain = wcTeam.captain === pid ? null : pid; wcTeamDirty = true; renderBracket(); }
+    function wcTeamComplete() { return wcTeam.players.length === 8 && !!wcTeam.captain; }
+    function wcResetTeam() { const s = wcSavedTeam(); wcTeam = s ? { players: s.players.slice(), captain: s.captain } : { players: [], captain: null }; wcTeamDirty = false; }
+
+    // Team points so far, per player (same rules as the database).
+    function wcPlayerTeamStats(pid, captain) {
+      const ms = (bracketData.matches || []).filter(m => m.round <= 4 && m.status === 'finished' && (m.player1_id === pid || m.player2_id === pid));
+      const wins = ms.filter(m => m.winner_id === pid);
+      const lost = ms.find(m => m.winner_id !== pid);
+      const pts = wins.reduce((s, m) => s + WC_TEAM_PTS[m.round] * (captain ? 2 : 1), 0);
+      return { wins: wins.length, outIn: lost ? lost.round : null, pts, throughToQf: wins.some(m => m.round === 4) };
+    }
+
+    async function saveWcTeam() {
+      const msg = document.getElementById('wcTeamMsg');
+      if (msg) msg.innerHTML = '<span style="color:var(--text-dim);">Saving…</span>';
+      try {
+        await api('darts_wc_save_team', { tournament_id: TOURNAMENT_ID, players: wcTeam.players, captain_id: wcTeam.captain });
+        if (window.showToast) window.showToast('Team saved!', 'success');
+        wcTeamEditing = false;
+        await loadBracket();
+      } catch (err) {
+        if (msg) msg.innerHTML = `<span style="color:var(--red);">${escapeHtml(err.message)}</span>`;
+      }
+    }
+
+    // ---- Desktop: the full draw as a bracket. Click players in Round 1 to build the team. ----
+    const WCB_SLOT = 46;   // height of one Round 1 match slot (px)
+    function wcbPlayerRow(pid, m, r, editable) {
+      if (!pid) return `<div class="wcb-p tbd"><span class="wcb-n">&nbsp;</span></div>`;
+      const p = playerById(pid);
+      const inTeam = wcTeam.players.includes(pid);
+      const cap = wcTeam.captain === pid;
+      const block = r === 1 && editable ? wcBlockReason(pid) : null;
+      const done = m.status === 'finished';
+      const cls = ['wcb-p', inTeam ? 'mine' : '', cap ? 'cap' : '', block ? 'off' : '', done && m.winner_id === pid ? 'won' : '', done && m.winner_id && m.winner_id !== pid ? 'lost' : ''].join(' ');
+      const click = r === 1 && editable && !block ? ` onclick="wcTeamToggle('${pid}')"` : '';
+      const title = block ? ` title="${escapeHtml(block)}"` : inTeam ? ` title="In your team — click to remove"` : r === 1 && editable ? ` title="Click to add to your team"` : '';
+      const flag = gsFlag(p).replace('gl-flag', 'wcb-flag');
+      const seed = p.seed ? `<span class="wcb-s">${p.seed}</span>` : '';
+      const score = done && m.winner_id === pid && m.winning_score ? `<span class="wcb-sc">${escapeHtml(m.winning_score.split('-')[0])}</span>` : done && m.winning_score ? `<span class="wcb-sc">${escapeHtml(m.winning_score.split('-')[1])}</span>` : '';
+      // Later rounds are narrow: surname only (Littler, van Gerwen).
+      const shown = r === 1 ? p.name : (p.name.split(' ').slice(1).join(' ') || p.name);
+      return `<div class="${cls}"${click}${title}>${flag}<span class="wcb-n" title="${escapeHtml(p.name)}">${cap ? '<i class="fas fa-star"></i> ' : ''}${escapeHtml(shown)}</span>${seed}${score}</div>`;
+    }
+    function wcbColumn(r, from, to, side, editable) {
+      const per = 8 / Math.pow(2, r - 1);   // matches of this round in one section
+      let html = `<div class="wcb-col r${r} ${side}"><div class="wcb-head">${r === 4 ? 'Last 16' : r === 5 ? 'QF' : r === 6 ? 'SF' : 'Round ' + r}</div>`;
+      for (let n = from; n <= to; n++) {
+        const m = wcMatch(r, n);
+        const sec = r <= 4 ? Math.ceil(n / per) : null;
+        if (r <= 4 && (n - 1) % per === 0) html += `<div class="wcb-sec ${sec % 2 ? 'odd' : 'even'}">${r === 1 ? `<span class="wcb-sec-l">Section ${sec}</span>` : ''}`;
+        html += `<div class="wcb-cell" style="height:${WCB_SLOT * Math.pow(2, r - 1)}px"><div class="wcb-m">${wcbPlayerRow(m.player1_id, m, r, editable)}${wcbPlayerRow(m.player2_id, m, r, editable)}</div></div>`;
+        if (r <= 4 && n % per === 0) html += `</div>`;
+      }
+      return html + `</div>`;
+    }
+    function wcBracketHtml(t, editable) {
+      const half = (side) => {
+        const cols = [];
+        for (let r = 1; r <= 6; r++) {
+          const cnt = WC_COUNT[r] / 2;
+          const from = side === 'left' ? 1 : cnt + 1;
+          cols.push(wcbColumn(r, from, from + cnt - 1, side, editable));
+        }
+        return `<div class="wcb-half ${side}">${(side === 'left' ? cols : cols.reverse()).join('')}</div>`;
+      };
+      const f = wcMatch(7, 1);
+      const final = `<div class="wcb-col final"><div class="wcb-head">Final</div><div class="wcb-cell" style="height:${WCB_SLOT * 32}px"><div class="wcb-m">${wcbPlayerRow(f.player1_id, f, 7, false)}${wcbPlayerRow(f.player2_id, f, 7, false)}</div></div></div>`;
+      return `<div class="wcb-wrap"><div class="wcb">${half('left')}${final}${half('right')}</div></div>`;
+    }
+    // The team panel that sits above the bracket (desktop).
+    function wcTeamPanelHtml(t, editable) {
+      const team = wcTeam.players.map(playerById);
+      const slot = (label, p, isUns) => {
+        if (!p) return `<div class="wct-slot empty"><small>${label}</small><span>Not picked yet</span></div>`;
+        const cap = wcTeam.captain === p.id;
+        return `<div class="wct-slot ${cap ? 'cap' : ''}"><small>${label} · Section ${wcSectionOf(p.id)}</small>
+            <div class="wct-name">${gsFlag(p)}<b>${escapeHtml(p.name)}</b>${editable ? `<button type="button" class="wct-x" title="Remove" onclick="wcTeamToggle('${p.id}')"><i class="fas fa-xmark"></i></button>` : ''}</div>
+            ${isUns ? (editable ? `<button type="button" class="wct-cap ${cap ? 'on' : ''}" onclick="wcSetCaptain('${p.id}')"><i class="fas fa-star"></i> ${cap ? 'Captain' : 'Make captain'}</button>` : cap ? `<span class="wct-cap on"><i class="fas fa-star"></i> Captain</span>` : '') : ''}
+          </div>`;
+      };
+      const seeds = WC_POTS.map((_, i) => slot(wcPotLabel(i), team.find(p => wcPotOf(p) === i), false));
+      const uns = team.filter(p => !p.seed);
+      const unsSlots = [0, 1, 2, 3].map(i => slot('Unseeded', uns[i], true));
+      const used = new Set(wcTeam.players.map(wcSectionOf));
+      const sections = `<div class="wct-secs">Sections: ${[1, 2, 3, 4, 5, 6, 7, 8].map(s => `<span class="${used.has(s) ? 'on' : ''}">${s}</span>`).join('')}</div>`;
+      const saved = wcSavedTeam();
+      let action = '';
+      if (editable) {
+        const need = 8 - wcTeam.players.length;
+        const help = need ? `${need} more player${need === 1 ? '' : 's'} to pick` : !wcTeam.captain ? 'Now make one of your unseeded players captain' : wcTeamDirty || !saved ? 'Ready to save' : 'Team saved — you can change it until entries close';
+        action = `<div class="wct-act"><span class="wct-help">${escapeHtml(help)}</span>
+            <button class="btn-primary" onclick="saveWcTeam()" ${wcTeamComplete() && (wcTeamDirty || !saved) ? '' : 'disabled'}><i class="fas fa-check"></i> ${saved ? 'Update My Team' : 'Save My Team'}</button>
+            ${saved && wcTeamDirty ? `<button class="btn-secondary" onclick="wcResetTeam(); renderBracket();">Undo changes</button>` : ''}
+            <span class="submit-msg" id="wcTeamMsg"></span></div>`;
+      }
+      return `<div class="wct-panel"><div class="wct-top"><b>My Team</b>${sections}</div><div class="wct-slots">${seeds.join('')}${unsSlots.join('')}</div>${action}</div>`;
+    }
+
+    // ---- Phone: pick the team step by step ----
+    // Steps 0-3: one seed from each band. Steps 4-7: one unseeded player from each
+    // section still free. Step 8: captain. Step 9: check and save.
+    function wcGoTeam(i) { wcTeamStep = i; renderBracket(); const el = document.getElementById('wcStepTop'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 140, behavior: 'smooth' }); }
+    function wcTeamStepsHtml(t) {
+      const team = wcTeam.players.map(playerById);
+      const freeSections = () => [1, 2, 3, 4, 5, 6, 7, 8].filter(s => !team.some(p => p.seed && wcSectionOf(p.id) === s));
+      const i = Math.min(wcTeamStep, 9);
+      const total = 10;
+      let html = `<div id="wcStepTop"></div><div class="wc-progress"><span style="width:${Math.round(i / total * 100)}%"></span></div>`;
+      const row = (p, on, reason, click) => `<button type="button" class="wct-row ${on ? 'on' : ''} ${reason ? 'off' : ''}" ${reason ? 'disabled' : `onclick="${click}"`}>${gsFlag(p)}<span><b>${escapeHtml(p.name)}</b><small>${p.seed ? 'Seed ' + p.seed + ' · ' : ''}Section ${wcSectionOf(p.id)}${reason ? ' — ' + escapeHtml(reason) : ''}</small></span>${on ? '<i class="fas fa-check"></i>' : ''}</button>`;
+      let title, body, ok, next;
+      if (i < 4) {
+        const [lo, hi] = WC_POTS[i];
+        const chosen = team.find(p => wcPotOf(p) === i);
+        const opts = (bracketData.players || []).filter(p => p.seed >= lo && p.seed <= hi).sort((a, b) => a.seed - b.seed);
+        title = `Pick a seed from ${wcPotLabel(i).toLowerCase()}`;
+        body = opts.map(p => row(p, chosen && chosen.id === p.id, wcBlockReason(p.id, chosen && chosen.id), `wcPickInStep('${p.id}', ${chosen ? `'${chosen.id}'` : 'null'})`)).join('');
+        ok = !!chosen; next = 'Next';
+      } else if (i < 8) {
+        const secs = freeSections();
+        const sec = secs[i - 4];
+        const chosen = team.find(p => !p.seed && wcSectionOf(p.id) === sec);
+        const opts = (bracketData.players || []).filter(p => !p.seed && wcSectionOf(p.id) === sec).sort((a, b) => a.name.localeCompare(b.name));
+        title = `Section ${sec}: pick an unseeded player`;
+        body = sec ? opts.map(p => row(p, chosen && chosen.id === p.id, wcBlockReason(p.id, chosen && chosen.id), `wcPickInStep('${p.id}', ${chosen ? `'${chosen.id}'` : 'null'})`)).join('') : '<div class="gs-wait">Pick your 4 seeds first.</div>';
+        ok = !!chosen; next = 'Next';
+      } else if (i === 8) {
+        title = 'Pick your captain';
+        body = `<div class="gs-hint" style="margin:0 0 10px;"><i class="fas fa-star"></i> Your captain scores <b>double points</b>. He has to be one of your unseeded players.</div>` +
+          team.filter(p => !p.seed).map(p => row(p, wcTeam.captain === p.id, null, `wcSetCaptain('${p.id}')`)).join('');
+        ok = !!wcTeam.captain; next = 'Check My Team';
+      } else {
+        title = 'Your team';
+        body = wcTeamListHtml(t, false);
+        ok = wcTeamComplete();
+      }
+      html += `<div class="wc-step-head"><b>${escapeHtml(title)}</b><span>${Math.min(i + 1, total)} of ${total}</span></div><div class="wc-one wct-list">${body}</div>`;
+      if (i < 9) {
+        html += `<div class="wc-nav"><button class="btn-primary" onclick="wcGoTeam(${i + 1})" ${ok ? '' : 'disabled'}>Save — ${next} <i class="fas fa-arrow-right"></i></button>
+            ${i > 0 ? `<button class="btn-secondary" onclick="wcGoTeam(${i - 1})"><i class="fas fa-arrow-left"></i> Back</button>` : ''}</div>`;
+      } else {
+        html += `<div class="wc-nav"><button class="btn-primary" onclick="saveWcTeam()" ${ok ? '' : 'disabled'}><i class="fas fa-check"></i> Save My Team</button>
+            <button class="btn-secondary" onclick="wcGoTeam(8)"><i class="fas fa-arrow-left"></i> Back</button>
+            <div class="submit-msg" id="wcTeamMsg"><span style="color:var(--text-faint);">To change a pick, go back through the steps. You can change your team until ${escapeHtml(fmtWhen(t.closes_at))}.</span></div></div>`;
+      }
+      if (wcSavedTeam() && wcTeamEditing) html += `<div class="wc-nav"><button class="btn-secondary" onclick="wcTeamEditing = false; wcResetTeam(); renderBracket();"><i class="fas fa-xmark"></i> Cancel — Keep My Saved Team</button></div>`;
+      return html;
+    }
+    // In a step, picking a player swaps out the one already chosen there.
+    function wcPickInStep(pid, current) {
+      if (current === pid) { wcTeam.players = wcTeam.players.filter(x => x !== pid); if (wcTeam.captain === pid) wcTeam.captain = null; }
+      else if (!wcBlockReason(pid, current)) {
+        if (current) { wcTeam.players = wcTeam.players.filter(x => x !== current); if (wcTeam.captain === current) wcTeam.captain = null; }
+        if (!wcTeam.players.includes(pid)) wcTeam.players = wcTeam.players.concat(pid);
+      }
+      wcTeamDirty = true;
+      renderBracket();
+    }
+
+    // The team as a list, with how each player is doing.
+    function wcTeamListHtml(t, withStatus) {
+      const team = wcTeam.players.map(playerById).sort((a, b) => (a.seed || 99) - (b.seed || 99));
+      return `<div class="gl-list wc-review">${team.map(p => {
+        const cap = wcTeam.captain === p.id;
+        const st = wcPlayerTeamStats(p.id, cap);
+        const label = `${p.seed ? 'Seed ' + p.seed : 'Unseeded'} · Section ${wcSectionOf(p.id)}${cap ? ' · <b style="color:var(--gold)">Captain ×2</b>' : ''}`;
+        let res = '';
+        if (withStatus) {
+          if (st.outIn) res = `<div class="gl-res loss"><em>${st.pts ? '+' + st.pts : '0'}</em>Out ${escapeHtml(WC_NAMES[st.outIn])}</div>`;
+          else if (st.throughToQf) res = `<div class="gl-res win"><em>+${st.pts}</em>In the QFs</div>`;
+          else res = `<div class="gl-res ${st.wins ? 'win' : 'pend'}"><em>${st.pts ? '+' + st.pts : '0'}</em>Still in</div>`;
+        }
+        return `<div class="gl-pick ${st.outIn ? 'loss' : ''}">${gsFlag(p)}<div class="gl-t"><b>${cap ? '<i class="fas fa-star" style="color:var(--gold)"></i> ' : ''}${escapeHtml(p.name)}</b><span>${label}</span></div>${res}</div>`;
+      }).join('')}</div>`;
+    }
+
+    // ---- Quarter-finals, semi-finals, Final: one match per step, then a check list ----
     function wcRoundState(t, r) {
       const ms = wcRoundMatches(r);
-      if (ms.some(m => wcPickable(t, m))) return 'open';
-      const at = t.round_closes_at && t.round_closes_at[String(r)];
-      if (t.status === 'finished' || ms.some(m => m.status === 'finished') || (at && Date.now() >= new Date(at).getTime())) return 'closed';
-      return 'waiting';
+      if (ms.some(m => m.status === 'finished') || ms.every(m => wcLocked(t, m))) return 'closed';
+      return ms.every(wcKnown) ? 'open' : 'waiting';
     }
-    // How many picks a round needs right now, and how many the player has (saved).
-    function wcNeedHave(t, r) {
-      const ms = wcRoundMatches(r), mine = wcMyPreds(r);
-      if (wcGrouped(r)) {
-        const groups = WC_GROUPS.filter(g => ms.some(m => wcGroupOf(r, m.match_number) === g && wcKnown(m)));
-        const have = groups.filter(g => mine.some(p => wcGroupOf(r, p.match_number) === g));
-        const openNeed = groups.filter(g => !have.includes(g) && ms.some(m => wcGroupOf(r, m.match_number) === g && wcPickable(t, m)));
-        return { total: 16, known: groups.length, have: have.length, openMissing: openNeed.length };
-      }
-      const known = ms.filter(wcKnown);
-      const have = known.filter(m => mine.some(p => p.match_number === m.match_number));
-      const openMissing = known.filter(m => wcPickable(t, m) && !mine.some(p => p.match_number === m.match_number));
-      return { total: WC_COUNT[r], known: known.length, have: have.length, openMissing: openMissing.length };
+    function wcResetRound(r) {
+      Object.keys(wcPicks).filter(k => k.startsWith(`${r}|`)).forEach(k => delete wcPicks[k]);
+      wcMyPreds(r).forEach(p => { wcPicks[`${r}|${p.match_number}`] = { n: p.match_number, winner: p.predicted_winner_id, score: p.predicted_score }; });
     }
-    function wcDefaultRound(t) {
-      const open = WC_ROUNDS.find(r => wcRoundState(t, r) === 'open');
-      if (open) return open;
-      const started = WC_ROUNDS.filter(r => wcRoundMatches(r).some(m => m.status === 'finished' || wcKnown(m)));
-      return started.length ? started[started.length - 1] : 1;
-    }
-
-    // Where an unknown player comes from: "Littler / Kist" for the early rounds,
-    // "Winner Group C" for the Last 16, then "Winner QF 2" and so on.
-    function wcFeederText(r, n, i) {
-      const fn = n * 2 - 1 + i;
-      if (r <= 3) {
-        const f = wcMatch(r - 1, fn);
-        if (f.winner_id) return escapeHtml(playerById(f.winner_id).name);
-        if (wcKnown(f)) return `${escapeHtml(playerById(f.player1_id).name)} <small>or</small> ${escapeHtml(playerById(f.player2_id).name)}`;
-        return `Winner ${WC_NAMES[r - 1]} match ${fn}`;
-      }
-      if (r === 4) return `Winner Group ${WC_GROUPS[fn - 1]}`;
-      return `Winner ${{ 5: 'Last 16', 6: 'QF', 7: 'SF' }[r]} ${fn}`;
-    }
-
     function wcTap(r, n, pid) {
-      const k = wcKey(r, n), cur = wcPicks[k];
-      if (cur && cur.n === n && cur.winner === pid) delete wcPicks[k];
-      else wcPicks[k] = { n, winner: pid, score: cur && cur.n === n && cur.winner === pid ? cur.score : null };
+      const k = `${r}|${n}`, cur = wcPicks[k];
+      if (cur && cur.winner === pid) delete wcPicks[k];
+      else wcPicks[k] = { n, winner: pid, score: null };
       renderBracket();
     }
     function wcScore(k, s) { if (wcPicks[k]) wcPicks[k].score = s; renderBracket(); }
-
-    // One match: pickable buttons, a locked match with its result, or "to be decided".
-    function wcMatchHtml(t, r, n, editable) {
-      const m = wcMatch(r, n), k = wcKey(r, n), pick = wcPicks[k];
-      const mine = pick && pick.n === n;
-      const saved = wcMyPreds(r).find(p => p.match_number === n);
+    function wcPickCardHtml(t, r, n, editable) {
+      const m = wcMatch(r, n), k = `${r}|${n}`, pick = wcPicks[k];
       const done = m.status === 'finished';
-      const lockAt = wcLockAt(t, m);
-      const label = r === 7 ? 'Final' : wcGrouped(r) ? `Match ${n}` : `${WC_NAMES[r]} · Match ${n}`;
-      // Its own lock time only shows when it differs from the round's (e.g. a late Last 16 match).
-      const when = done ? 'Result' : !wcKnown(m) ? 'Waiting for players' : wcLocked(t, m) ? 'Picks closed' : (m.lock_at && lockAt ? 'Picks close ' + fmtWhen(lockAt) : '');
-      if (!wcKnown(m)) {
-        return `<div class="gs-match"><div class="gs-when">${label}${when ? ' · ' + escapeHtml(when) : ''}</div><div class="gs-pair"><div class="gs-tbd">${wcFeederText(r, n, 0)}</div><div class="gs-v">v</div><div class="gs-tbd">${wcFeederText(r, n, 1)}</div></div></div>`;
-      }
-      const canTap = editable && wcPickable(t, m);
+      const saved = wcMyPreds(r).find(p => p.match_number === n);
+      const label = r === 7 ? 'The Final' : `${WC_NAMES[r]} · Match ${n}`;
+      if (!wcKnown(m)) return `<div class="gs-match"><div class="gs-when">${label} · Waiting for players</div><div class="gs-pair"><div class="gs-tbd">${m.player1_id ? escapeHtml(playerById(m.player1_id).name) : 'TBD'}</div><div class="gs-v">v</div><div class="gs-tbd">${m.player2_id ? escapeHtml(playerById(m.player2_id).name) : 'TBD'}</div></div></div>`;
+      const canTap = editable && !wcLocked(t, m);
       const btn = pid => {
-        let cls = mine && pick.winner === pid ? 'picked' : '';
-        if (done && mine && pick.winner === pid) cls = m.winner_id === pid ? 'exact' : 'wrong';
+        let cls = pick && pick.winner === pid ? 'picked' : '';
+        if (done && pick && pick.winner === pid) cls = m.winner_id === pid ? 'exact' : 'wrong';
         const tag = done && m.winner_id === pid ? `<span class="gs-real pos1">${escapeHtml(m.winning_score || '')}</span>` : '';
         return gsPlayerBtn(pid, cls, canTap ? `wcTap(${r},${n},'${pid}')` : null, tag);
       };
       let below = '';
-      if (mine && canTap && pick.winner) {
-        below = `<div class="gs-score-label">Winning score for ${escapeHtml(playerById(pick.winner).name)}:</div>` + gsScoreButtons(wcScores(r), pick.score, `wcScore.bind(null,'${k}')`);
-      } else if (mine && !canTap && pick.winner) {
+      if (pick && canTap) below = `<div class="gs-score-label">Winning score for ${escapeHtml(playerById(pick.winner).name)}:</div>` + gsScoreButtons(validScores(r) || [], pick.score, `wcScore.bind(null,'${k}')`);
+      else if (pick && pick.winner) {
         const pts = saved && saved.points_earned != null ? ` · ${saved.points_earned > 0 ? `<span style="color:var(--green);">+${saved.points_earned} pts</span>` : '0 pts'}` : '';
         below = `<div class="gs-mypick">Your pick: <b>${escapeHtml(playerById(pick.winner).name)} ${escapeHtml(pick.score || '')}</b>${done ? pts : ''}</div>`;
       }
-      const other = wcGrouped(r) && pick && !mine;
-      return `<div class="gs-match ${mine ? 'mine' : ''} ${other ? 'other' : ''}"><div class="gs-when">${label}${when ? ' · ' + escapeHtml(when) : ''}</div><div class="gs-pair">${btn(m.player1_id)}<div class="gs-v">v</div>${btn(m.player2_id)}</div>${below}</div>`;
+      return `<div class="gs-match ${pick ? 'mine' : ''}"><div class="gs-when">${label}${done ? ' · Result' : wcLocked(t, m) ? ' · Picks closed' : ''}</div><div class="gs-pair">${btn(m.player1_id)}<div class="gs-v">v</div>${btn(m.player2_id)}</div>${below}</div>`;
     }
-    function wcGroupCardHtml(t, r, g, editable) {
-      const per = WC_COUNT[r] / 16, gi = WC_GROUPS.indexOf(g);
-      const nums = Array.from({ length: per }, (_, i) => gi * per + i + 1);
-      const pick = wcPicks[`${r}|${g}`];
-      const saved = wcMyPreds(r).find(p => wcGroupOf(r, p.match_number) === g);
-      let head = '';
-      if (saved && saved.points_earned != null) head = `<span class="gs-pts ${saved.points_earned > 0 ? 'earned' : ''}">+${saved.points_earned} pts</span>`;
-      else if (editable && nums.some(n => wcPickable(t, wcMatch(r, n)))) head = `<span class="gs-pts">${pick && pick.score ? '<i class="fas fa-check" style="color:var(--green);"></i>' : per > 1 ? 'Pick 1 match' : 'Pick it'}</span>`;
-      const r3 = r === 3 ? wcMatch(3, gi + 1) : null;
-      const through = r3 && r3.winner_id ? `<div class="gs-through"><i class="fas fa-arrow-right"></i> ${escapeHtml(playerById(r3.winner_id).name)} into the Last 16</div>` : '';
-      return `<div class="gs-group"><div class="gs-group-head"><b>Group ${g}</b>${head}</div>${nums.map(n => wcMatchHtml(t, r, n, editable)).join('')}${through}</div>`;
-    }
-
-    // Your picks for a round as a list (same look as the leaderboard pop-up).
-    function wcListHtml(r) {
-      const rows = wcMyPreds(r).sort((a, b) => a.match_number - b.match_number);
-      if (!rows.length) return '';
-      return `<div class="gl-list">${rows.map(p => {
-        const m = wcMatch(r, p.match_number);
-        const opp = p.predicted_winner_id === m.player1_id ? m.player2_id : m.player1_id;
-        const badge = wcGrouped(r) ? `<span class="gl-g">${wcGroupOf(r, p.match_number)}</span>` : '';
-        return gsListRow(badge, p.predicted_winner_id, p.predicted_score, 'v ' + playerById(opp).name,
-          m.status === 'finished' ? m.winner_id : null, m.winning_score, r === 7 ? 'Final' : `Match ${p.match_number}`, p.points_earned);
-      }).join('')}</div>`;
-    }
-    function wcStatsHtml() {
-      const rows = (bracketData.my_predictions || []).map(x => {
-        const m = wcMatch(x.round, x.match_number);
-        return { done: m.status === 'finished', pts: x.points_earned, exact: m.winner_id === x.predicted_winner_id && m.winning_score === x.predicted_score };
-      });
-      if (!rows.length) return '';
-      const played = rows.filter(r => r.done), right = played.filter(r => r.pts > 0).length, exact = played.filter(r => r.exact).length;
-      const total = rows.reduce((s, r) => s + (r.pts || 0), 0);
-      return `<div class="gl-stats">
-          <div class="gl-stat"><b>${total}</b><span>Points</span></div>
-          <div class="gl-stat"><b style="color:var(--green)">${right}<small>/${played.length}</small></b><span>Right winner</span></div>
-          <div class="gl-stat"><b style="color:var(--gold)">${exact}</b><span>Exact score</span></div>
-          <div class="gl-stat"><b>${rows.length - played.length}</b><span>To play</span></div>
-        </div>`;
-    }
-
-    function wcToggleRules() { wcShowRules = !wcShowRules; renderBracket(); }
-    function wcRulesHtml(t) {
-      const rd = r => { const v = t.round_closes_at && t.round_closes_at[String(r)]; return v ? escapeHtml(fmtWhen(v)) : 'before it starts'; };
-      const body = wcShowRules ? `
-        <div class="gs-rules">
-          <ul>
-            <li><b>The draw:</b> 128 players. The bracket splits into <b>16 groups of 8</b> (Group A is the first 4 Round 1 matches, and so on). Rounds 1, 2 and 3 are played inside each group, and the group winner reaches the <b>Last 16</b>.</li>
-            <li><b>Rounds 1 and 2:</b> in every group choose <b>one</b> match and pick the winner and the exact sets score (e.g. 3-1). <b>Round 3</b> is each group's final — pick all 16.</li>
-            <li><b>Last 16 to the Final:</b> pick the winner and exact score of every match.</li>
-            <li><b>Points</b> (right winner, + exact score): Rounds 1-3 <b>2 +3</b>, Last 16 <b>3 +3</b>, Quarter-Finals <b>5 +5</b>, Semi-Finals <b>8 +8</b>, Final <b>13 +13</b>.</li>
-            <li><b>Deadlines:</b> each round's picks close when it starts — Round 1 ${rd(1)}, Round 2 ${rd(2)}, Round 3 ${rd(3)}, Last 16 ${rd(4)}, Quarter-Finals ${rd(5)}, Semi-Finals ${rd(6)}, Final ${rd(7)}. A match opens for picks as soon as both players are known. If a Last 16 match isn't known until that night, it opens then and closes when it's played.</li>
-            <li>You can change your picks as often as you like until they close. Other players' picks show on the leaderboard once they've closed. Entries close ${escapeHtml(fmtWhen(t.closes_at))}.</li>
-            <li>Most points overall wins the pot (${16 * 5 * 3 + 8 * 6 + 4 * 10 + 2 * 16 + 26} pts max).</li>
-          </ul>
-        </div>` : '';
-      return `<button type="button" class="gs-rules-toggle ${wcShowRules ? 'open' : ''}" onclick="wcToggleRules()"><span><i class="fas fa-circle-info"></i> How it works</span><i class="fas fa-chevron-${wcShowRules ? 'up' : 'down'}"></i></button>${body}`;
-    }
-
-    function wcSelectRound(r) { wcRound = r; wcShowAll = false; renderBracket(); }
-    function wcEdit(r) { wcEditing.add(r); wcStep[r] = 0; renderBracket(); }
-    function wcResetRound(r) {
-      Object.keys(wcPicks).filter(k => k.startsWith(`${r}|`)).forEach(k => delete wcPicks[k]);
-      wcMyPreds(r).forEach(p => { wcPicks[wcKey(r, p.match_number)] = { n: p.match_number, winner: p.predicted_winner_id, score: p.predicted_score }; });
-    }
-    function wcCancel(r) { wcEditing.delete(r); delete wcStep[r]; wcResetRound(r); renderBracket(); }
-    function wcToggleShowAll() { wcShowAll = !wcShowAll; renderBracket(); }
-
-    function wcTabsHtml(t) {
-      return `<div class="wc-tabs">${WC_ROUNDS.map(r => {
-        const st = wcRoundState(t, r), nh = wcNeedHave(t, r);
-        let dot = '';
-        if (st === 'open') dot = nh.openMissing ? '<span class="wc-dot need"></span>' : '<i class="fas fa-check" style="color:var(--green);"></i>';
-        else if (st === 'closed') dot = '<i class="fas fa-lock"></i>';
-        return `<button type="button" class="wc-tab ${r === wcRound ? 'on' : ''} ${st}" onclick="wcSelectRound(${r})">${WC_TAB[r]} ${dot}</button>`;
-      }).join('')}</div>`;
-    }
-
-    // ---- Step-by-step picking: one group (Rounds 1-3) or one match (Last 16 on) at a time,
-    // then a review list with one Submit button for the round. ----
-    const wcStep = {};   // round -> step index; steps.length = the review screen
-    function wcSteps(t, r) {
-      if (wcGrouped(r)) return WC_GROUPS.filter(g => wcRoundMatches(r).some(m => wcGroupOf(r, m.match_number) === g && wcPickable(t, m)));
-      return wcRoundMatches(r).filter(m => wcPickable(t, m)).map(m => m.match_number);
-    }
-    function wcStepPick(r, u) {
-      const p = wcPicks[`${r}|${u}`];
-      return p && p.winner && p.score ? p : null;
-    }
-    function wcStepLabel(r, u) { return wcGrouped(r) ? `Group ${u}` : r === 7 ? 'The Final' : `${WC_NAMES[r]} · Match ${u}`; }
     function wcGo(r, i) {
       wcStep[r] = i;
       renderBracket();
       const el = document.getElementById('wcStepTop');
       if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 140, behavior: 'smooth' });
     }
-    function wcStartStep(t, r) {
-      const steps = wcSteps(t, r);
-      const firstMissing = steps.findIndex(u => !wcStepPick(r, u));
-      return firstMissing === -1 ? steps.length : firstMissing;
-    }
-    function wcStepperHtml(t, r, mine, closesTxt) {
-      const steps = wcSteps(t, r);
-      if (wcStep[r] == null || wcStep[r] > steps.length) wcStep[r] = wcStartStep(t, r);
+    function wcStepPick(r, n) { const p = wcPicks[`${r}|${n}`]; return p && p.winner && p.score ? p : null; }
+    function wcPickStepperHtml(t, r, closesTxt) {
+      const steps = wcRoundMatches(r).map(m => m.match_number);
+      if (wcStep[r] == null || wcStep[r] > steps.length) { const miss = steps.findIndex(n => !wcStepPick(r, n)); wcStep[r] = miss === -1 ? steps.length : miss; }
       const i = wcStep[r];
-      const done = steps.filter(u => wcStepPick(r, u)).length;
-      const pct = Math.round((Math.min(i, steps.length) / Math.max(steps.length, 1)) * 100);
-      let html = `<div id="wcStepTop"></div><div class="wc-progress"><span style="width:${pct}%"></span></div>`;
+      const done = steps.filter(n => wcStepPick(r, n)).length;
+      let html = `<div id="wcStepTop"></div><div class="wc-progress"><span style="width:${Math.round(i / steps.length * 100)}%"></span></div>`;
       if (i < steps.length) {
-        const u = steps[i];
-        const isLast = i === steps.length - 1;
-        const name = wcGrouped(r) ? `Group ${u}` : r === 7 ? 'the Final' : `Match ${u}`;
-        const tip = wcGrouped(r)
-          ? (r === 3 ? 'This is the group final — tap who you think wins, then pick the score.' : `Choose <b>one</b> of the ${WC_COUNT[r] / 16} matches in this group: tap the player you think will win, then pick the score.`)
-          : 'Tap who you think wins, then pick the score.';
-        html += `<div class="wc-step-head"><b>${escapeHtml(wcStepLabel(r, u))}</b><span>${i + 1} of ${steps.length}</span></div>`;
-        html += `<div class="wc-one"><div class="gs-hint" style="margin:8px 0 10px;"><i class="fas fa-hand-pointer"></i> ${tip}</div>${wcGrouped(r) ? wcGroupCardHtml(t, r, u, true) : `<div class="gs-group">${wcMatchHtml(t, r, u, true)}</div>`}</div>`;
-        const ok = !!wcStepPick(r, u);
-        html += `<div class="wc-nav">
-            <button class="btn-primary" onclick="wcGo(${r},${i + 1})" ${ok ? '' : 'disabled'}>Save ${escapeHtml(name)} — ${isLast ? 'Check My Picks' : wcGrouped(r) ? 'Next Group' : 'Next Match'} <i class="fas fa-arrow-right"></i></button>
+        const n = steps[i], isLast = i === steps.length - 1;
+        const name = r === 7 ? 'the Final' : `Match ${n}`;
+        html += `<div class="wc-step-head"><b>${r === 7 ? 'The Final' : `${WC_NAMES[r]} · Match ${n}`}</b><span>${i + 1} of ${steps.length}</span></div>`;
+        html += `<div class="wc-one"><div class="gs-hint" style="margin:8px 0 10px;"><i class="fas fa-hand-pointer"></i> Tap who you think wins, then pick the score.</div><div class="gs-group">${wcPickCardHtml(t, r, n, true)}</div></div>`;
+        const ok = !!wcStepPick(r, n);
+        html += `<div class="wc-nav"><button class="btn-primary" onclick="wcGo(${r},${i + 1})" ${ok ? '' : 'disabled'}>Save ${escapeHtml(name)} — ${isLast ? 'Check My Picks' : 'Next Match'} <i class="fas fa-arrow-right"></i></button>
             ${i > 0 ? `<button class="btn-secondary" onclick="wcGo(${r},${i - 1})"><i class="fas fa-arrow-left"></i> Back</button>` : ''}
-            ${ok ? '' : `<div class="submit-msg"><span style="color:var(--text-faint);">Pick a winner and the score to carry on.</span></div>`}
-          </div>`;
+            ${ok ? '' : `<div class="submit-msg"><span style="color:var(--text-faint);">Pick a winner and the score to carry on.</span></div>`}</div>`;
       } else {
-        // Last step: a check list of every pick, then one button saves the round.
         html += `<div class="wc-step-head"><b>Your ${WC_NAMES[r]} picks</b><span>${done} of ${steps.length}</span></div>`;
-        html += `<div class="wc-one"><div class="gl-list wc-review">${steps.map(u => {
-          const p = wcStepPick(r, u);
-          const badge = wcGrouped(r) ? `<span class="gl-g">${u}</span>` : '';
-          if (!p) return `<div class="gl-pick wc-rev missing">${badge}<div class="gl-t"><b>${escapeHtml(wcStepLabel(r, u))} — not picked</b><span>Go back to pick it</span></div></div>`;
-          const m = wcMatch(r, p.n);
-          const opp = p.winner === m.player1_id ? m.player2_id : m.player1_id;
-          return `<div class="gl-pick wc-rev">${badge}${gsFlag(playerById(p.winner))}<div class="gl-t"><b>${escapeHtml(playerById(p.winner).name)} ${escapeHtml(p.score)}</b><span>v ${escapeHtml(playerById(opp).name)}${wcGrouped(r) ? ' · Match ' + p.n : ''}</span></div></div>`;
+        html += `<div class="wc-one"><div class="gl-list wc-review">${steps.map(n => {
+          const p = wcStepPick(r, n);
+          if (!p) return `<div class="gl-pick wc-rev missing"><div class="gl-t"><b>Match ${n} — not picked</b><span>Go back to pick it</span></div></div>`;
+          const m = wcMatch(r, n), opp = p.winner === m.player1_id ? m.player2_id : m.player1_id;
+          return `<div class="gl-pick wc-rev">${gsFlag(playerById(p.winner))}<div class="gl-t"><b>${escapeHtml(playerById(p.winner).name)} ${escapeHtml(p.score)}</b><span>v ${escapeHtml(playerById(opp).name)}${r === 7 ? '' : ' · Match ' + n}</span></div></div>`;
         }).join('')}</div></div>`;
-        html += `<div class="wc-nav">
-            <button class="btn-primary" onclick="saveWcPicks(${r})" ${done ? '' : 'disabled'}><i class="fas fa-check"></i> Save Your Picks for ${WC_NAMES[r]}</button>
-            ${steps.length ? `<button class="btn-secondary" onclick="wcGo(${r},${steps.length - 1})"><i class="fas fa-arrow-left"></i> Back</button>` : ''}
-            <div class="submit-msg" id="wcMsg"><span style="color:var(--text-faint);">To change a pick, go back through the ${wcGrouped(r) ? 'groups' : 'matches'}. You can change them until they close${closesTxt ? ` (${escapeHtml(closesTxt)})` : ''}.</span></div>
-          </div>`;
+        html += `<div class="wc-nav"><button class="btn-primary" onclick="saveWcPicks(${r})" ${done ? '' : 'disabled'}><i class="fas fa-check"></i> Save Your Picks for the ${WC_NAMES[r]}</button>
+            <button class="btn-secondary" onclick="wcGo(${r},${steps.length - 1})"><i class="fas fa-arrow-left"></i> Back</button>
+            <div class="submit-msg" id="wcMsg"><span style="color:var(--text-faint);">To change a pick, go back through the matches. You can change them until ${escapeHtml(closesTxt)}.</span></div></div>`;
       }
-      if (mine.length && wcEditing.has(r)) html += `<div class="wc-nav"><button class="btn-secondary" onclick="wcCancel(${r})"><i class="fas fa-xmark"></i> Cancel — Keep My Saved Picks</button></div>`;
+      if (wcMyPreds(r).length && wcEditing.has(r)) html += `<div class="wc-nav"><button class="btn-secondary" onclick="wcEditing.delete(${r}); delete wcStep[${r}]; wcResetRound(${r}); renderBracket();"><i class="fas fa-xmark"></i> Cancel — Keep My Saved Picks</button></div>`;
       return html;
     }
-
-    function renderWorldChamps(t) {
-      if (!wcRound) wcRound = wcDefaultRound(t);
-      const r = wcRound;
-      const state = wcRoundState(t, r);
-      const nh = wcNeedHave(t, r);
-      const mine = wcMyPreds(r);
-      const grouped = wcGrouped(r);
-      const pickable = wcRoundMatches(r).filter(m => wcPickable(t, m));
-      const editing = wcEditing.has(r) || nh.openMissing > 0 || !mine.length;
-      const unit = grouped ? 'group' : 'match';
-      let html = wcTabsHtml(t);
-      const pts = mine.reduce((s, p) => s + (p.points_earned || 0), 0);
-      html += `<div class="gs-round-title">${WC_NAMES[r]} <span class="badge">${WC_PTS[r]} pts · +${WC_EXACT[r]} exact score</span>${mine.some(p => p.points_earned != null) ? `<span style="font-size:13px; color:var(--gold);">${pts} pt${pts === 1 ? '' : 's'}</span>` : ''}</div>`;
-      html += wcRulesHtml(t);
-      html += wcStatsHtml();
-      // While open: the soonest deadline among matches still open (a late Last 16 match has its own).
-      const openLocks = pickable.map(m => wcLockAt(t, m)).filter(Boolean).sort((a, b) => a - b);
-      const closesTxt = state === 'open' && openLocks.length ? fmtWhen(openLocks[0]) : wcRoundOpensText(t, r);
-
-      const gridHtml = editable => grouped
-        ? `<div class="gs-grid">${WC_GROUPS.map(g => wcGroupCardHtml(t, r, g, editable)).join('')}</div>`
-        : `<div class="gs-grid">${Array.from({ length: WC_COUNT[r] }, (_, i) => wcMatchHtml(t, r, i + 1, editable)).join('')}</div>`;
-
-      if (state === 'waiting') {
-        html += `<div class="gs-wait"><i class="fas fa-hourglass-half"></i> ${WC_NAMES[r]} opens for picks once its players are known${closesTxt ? ` · picks close <b>${escapeHtml(closesTxt)}</b>` : ''}.</div>`;
-        html += gridHtml(false);
-      } else if (state === 'open' && !editing) {
-        html += `<div class="gs-hint"><i class="fas fa-check" style="color:var(--green);"></i> ${WC_NAMES[r]} picks saved${nh.known < nh.total ? ` for all ${nh.known} ${unit}s known so far — the other ${nh.total - nh.known} open once their players are known` : ''}. You can change them until they close${closesTxt ? ` (<b>${escapeHtml(closesTxt)}</b>)` : ''}.</div>`;
-        html += wcListHtml(r);
-        html += `<button class="btn-secondary" style="width:100%; margin:12px 0 4px;" onclick="wcEdit(${r})"><i class="fas fa-pen"></i> Change My ${WC_NAMES[r]} Picks</button>`;
-      } else if (state === 'open') {
-        if (nh.known < nh.total) html += `<div class="gs-hint"><i class="fas fa-circle-info"></i> <b>${nh.total - nh.known}</b> ${unit}${nh.total - nh.known === 1 ? '' : 's'} not known yet — ${nh.total - nh.known === 1 ? 'it opens' : 'they open'} once the players are known. Picks close <b>${escapeHtml(closesTxt)}</b>.</div>`;
-        html += wcStepperHtml(t, r, mine, closesTxt);
-      } else {
-        if (mine.length && !wcShowAll) html += wcListHtml(r);
-        else {
-          if (!mine.length) html += `<div class="gs-wait"><i class="fas fa-lock"></i> ${WC_NAMES[r]} picks are closed — you didn't make any.</div>`;
-          html += gridHtml(false);
-        }
-        if (mine.length) html += `<button class="btn-secondary" style="width:100%; margin:12px 0 4px;" onclick="wcToggleShowAll()">${wcShowAll ? 'Show Just My Picks' : `Show All ${WC_NAMES[r]} Matches`}</button>`;
-      }
-      document.getElementById('root').innerHTML = html;
-    }
-
     async function saveWcPicks(r) {
       const msg = document.getElementById('wcMsg');
       const t = bracketData.tournament;
-      const picks = Object.entries(wcPicks).filter(([k]) => k.startsWith(`${r}|`)).map(([, v]) => v)
-        .filter(p => p.winner && p.score && wcPickable(t, wcMatch(r, p.n)))
+      const picks = wcRoundMatches(r).map(m => wcStepPick(r, m.match_number)).filter(p => p && !wcLocked(t, wcMatch(r, p.n)))
         .map(p => ({ match_number: p.n, predicted_winner_id: p.winner, predicted_score: p.score }));
       msg.innerHTML = '<span style="color:var(--text-dim);">Saving…</span>';
       try {
@@ -1606,6 +1692,110 @@
         msg.innerHTML = `<span style="color:var(--red);">${escapeHtml(err.message)}</span>`;
       }
     }
+
+    // ---- Rules, tabs, page ----
+    function wcToggleRules() { wcShowRules = !wcShowRules; renderBracket(); }
+    function wcRulesHtml(t) {
+      const rd = r => { const v = t.round_closes_at && t.round_closes_at[String(r)]; return v ? escapeHtml(fmtWhen(v)) : ''; };
+      const body = wcShowRules ? `
+        <div class="gs-rules"><ul>
+          <li><b>Part 1 — Pick a Team</b> (Round 1 to the Last 16). Before ${escapeHtml(fmtWhen(t.closes_at))} pick <b>8 players</b>: one seed from each of seeds 1–8, 9–16, 17–24 and 25–32, plus <b>4 unseeded</b> players.</li>
+          <li>The draw splits into <b>8 sections of 16</b>, and you pick <b>one player from each section</b>, so none of your players can knock each other out before the quarter-finals.</li>
+          <li>Make one of your unseeded players your <b>captain</b> — he scores <b>double</b>.</li>
+          <li>Your players score every time they win: Round 1 <b>2</b>, Round 2 <b>3</b>, Round 3 <b>4</b>, Last 16 <b>6</b>.</li>
+          <li><b>Part 2 — Pick the results</b> (quarter-finals to the Final). Pick the winner and exact sets score of every match: Quarter-Finals <b>5 +5</b>, Semi-Finals <b>8 +8</b>, Final <b>13 +13</b> for the exact score.</li>
+          <li>Each round opens once all its players are known and closes when it starts: Quarter-Finals ${rd(5)}, Semi-Finals ${rd(6)}, Final ${rd(7)}.</li>
+          <li>Other players' teams show on the leaderboard once entries close; their picks once each round closes. Most points overall wins the pot.</li>
+        </ul></div>` : '';
+      return `<button type="button" class="gs-rules-toggle ${wcShowRules ? 'open' : ''}" onclick="wcToggleRules()"><span><i class="fas fa-circle-info"></i> How it works</span><i class="fas fa-chevron-${wcShowRules ? 'up' : 'down'}"></i></button>${body}`;
+    }
+    function wcSelectView(v) { wcView = v; renderBracket(); }
+    function wcDefaultView(t) {
+      if (!wcTeamLocked(t)) return 'team';
+      const open = WC_PICK_ROUNDS.find(r => wcRoundState(t, r) === 'open');
+      if (open) return open;
+      const closed = WC_PICK_ROUNDS.filter(r => wcRoundState(t, r) === 'closed');
+      return closed.length ? closed[closed.length - 1] : 'team';
+    }
+    function wcStatsHtml(t) {
+      const team = wcSavedTeam();
+      const teamPts = team ? team.players.reduce((s, pid) => s + wcPlayerTeamStats(pid, team.captain === pid).pts, 0) : 0;
+      const pickPts = (bracketData.my_predictions || []).filter(p => p.round >= 5).reduce((s, p) => s + (p.points_earned || 0), 0);
+      const alive = team ? team.players.filter(pid => !wcPlayerTeamStats(pid, false).outIn).length : 0;
+      if (!team) return '';
+      return `<div class="gl-stats">
+          <div class="gl-stat"><b>${teamPts + pickPts}</b><span>Points</span></div>
+          <div class="gl-stat"><b>${teamPts}</b><span>Team points</span></div>
+          <div class="gl-stat"><b style="color:var(--green)">${alive}<small>/8</small></b><span>Players still in</span></div>
+          <div class="gl-stat"><b style="color:var(--gold)">${pickPts}</b><span>QF–Final picks</span></div>
+        </div>`;
+    }
+    function wcTabsHtml(t) {
+      const tab = (v, label, dot) => `<button type="button" class="wc-tab ${v === wcView ? 'on' : ''}" onclick="wcSelectView(${typeof v === 'string' ? `'${v}'` : v})">${label} ${dot || ''}</button>`;
+      const teamDot = !wcTeamLocked(t) ? (wcSavedTeam() ? '<i class="fas fa-check" style="color:var(--green);"></i>' : '<span class="wc-dot need"></span>') : '';
+      return `<div class="wc-tabs">${tab('team', 'My Team', teamDot)}${WC_PICK_ROUNDS.map(r => {
+        const st = wcRoundState(t, r);
+        const mineAll = wcMyPreds(r).length === WC_COUNT[r];
+        const dot = st === 'open' ? (mineAll ? '<i class="fas fa-check" style="color:var(--green);"></i>' : '<span class="wc-dot need"></span>') : st === 'closed' ? '<i class="fas fa-lock"></i>' : '';
+        return tab(r, WC_NAMES[r], dot);
+      }).join('')}</div>`;
+    }
+
+    function renderWorldChamps(t) {
+      if (!wcView) wcView = wcDefaultView(t);
+      let html = wcTabsHtml(t) + wcRulesHtml(t) + wcStatsHtml(t);
+      if (wcView === 'team') {
+        const locked = wcTeamLocked(t);
+        const saved = wcSavedTeam();
+        if (wcDesktop()) {
+          if (!locked) html += `<div class="gs-hint"><i class="fas fa-hand-pointer"></i> Click a player in <b>Round 1</b> to add him to your team. Everyone else in his section greys out, and so do seeds from a band you've already filled. Pick 4 seeds + 4 unseeded, then make one unseeded player captain. You can change your team until <b>${escapeHtml(fmtWhen(t.closes_at))}</b>.</div>`;
+          else if (!saved) html += `<div class="gs-wait"><i class="fas fa-lock"></i> Teams locked when the tournament started — you didn't pick one.</div>`;
+          html += wcTeamPanelHtml(t, !locked) + wcBracketHtml(t, !locked);
+        } else if (locked || (saved && !wcTeamEditing)) {
+          if (!saved) html += `<div class="gs-wait"><i class="fas fa-lock"></i> Teams locked when the tournament started — you didn't pick one.</div>`;
+          else {
+            html += `<div class="gs-hint"><i class="fas fa-check" style="color:var(--green);"></i> ${locked ? 'Your team — points for every win up to the Last 16.' : `Team saved. You can change it until <b>${escapeHtml(fmtWhen(t.closes_at))}</b>.`}</div>`;
+            html += wcTeamListHtml(t, locked);
+            if (!locked) html += `<div class="wc-nav"><button class="btn-secondary" onclick="wcTeamEditing = true; wcTeamStep = 0; renderBracket();"><i class="fas fa-pen"></i> Change My Team</button></div>`;
+          }
+        } else {
+          html += wcTeamStepsHtml(t);
+        }
+      } else {
+        const r = wcView, state = wcRoundState(t, r);
+        const closesTxt = fmtWhen((t.round_closes_at || {})[String(r)]);
+        const mine = wcMyPreds(r);
+        html += `<div class="gs-round-title">${WC_NAMES[r]} <span class="badge">${WC_PTS[r]} pts · +${WC_PTS[r]} exact score</span></div>`;
+        if (state === 'waiting') {
+          html += `<div class="gs-wait"><i class="fas fa-hourglass-half"></i> ${WC_NAMES[r]} picks open once all the players are known${closesTxt ? ` and close <b>${escapeHtml(closesTxt)}</b>` : ''}.</div>`;
+          html += `<div class="gs-grid">${wcRoundMatches(r).map(m => wcPickCardHtml(t, r, m.match_number, false)).join('')}</div>`;
+        } else if (state === 'open' && mine.length === WC_COUNT[r] && !wcEditing.has(r)) {
+          html += `<div class="gs-hint"><i class="fas fa-check" style="color:var(--green);"></i> ${WC_NAMES[r]} picks saved. You can change them until <b>${escapeHtml(closesTxt)}</b>.</div>`;
+          html += wcPickListHtml(r);
+          html += `<div class="wc-nav"><button class="btn-secondary" onclick="wcEditing.add(${r}); wcStep[${r}] = 0; renderBracket();"><i class="fas fa-pen"></i> Change My ${WC_NAMES[r]} Picks</button></div>`;
+        } else if (state === 'open') {
+          html += wcPickStepperHtml(t, r, closesTxt);
+        } else {
+          if (!mine.length) html += `<div class="gs-wait"><i class="fas fa-lock"></i> ${WC_NAMES[r]} picks are closed${mine.length ? '' : ' — you didn\'t make any'}.</div>`;
+          html += `<div class="gs-grid">${wcRoundMatches(r).map(m => wcPickCardHtml(t, r, m.match_number, false)).join('')}</div>`;
+        }
+      }
+      document.getElementById('root').innerHTML = html;
+    }
+    function wcPickListHtml(r) {
+      return `<div class="gl-list">${wcMyPreds(r).sort((a, b) => a.match_number - b.match_number).map(p => {
+        const m = wcMatch(r, p.match_number), opp = p.predicted_winner_id === m.player1_id ? m.player2_id : m.player1_id;
+        return gsListRow('', p.predicted_winner_id, p.predicted_score, 'v ' + playerById(opp).name, m.status === 'finished' ? m.winner_id : null, m.winning_score, r === 7 ? 'Final' : `Match ${p.match_number}`, p.points_earned);
+      }).join('')}</div>`;
+    }
+    // Desktop/phone layouts differ, so redraw when the window crosses the line.
+    let wcWasDesktop = null;
+    window.addEventListener('resize', () => {
+      if (!isWorldChamps()) return;
+      const d = wcDesktop();
+      if (wcWasDesktop !== null && d !== wcWasDesktop) renderBracket();
+      wcWasDesktop = d;
+    });
 
     function roundsIntro(locked) {
       let html = locked
@@ -1832,7 +2022,7 @@
       btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Entering…';
       try {
         await api('join', { tournament_id: TOURNAMENT_ID, tournament_type: 'darts' });
-        if (window.showToast) window.showToast(isGrandSlam() ? "You're entered! Make your group picks below." : isWorldChamps() ? "You're entered! Make your Round 1 picks below." : "You're entered! Pick this round's winners below.", 'success');
+        if (window.showToast) window.showToast(isGrandSlam() ? "You're entered! Make your group picks below." : isWorldChamps() ? "You're entered! Now pick your team below." : "You're entered! Pick this round's winners below.", 'success');
         await loadBracket();
       } catch (err) {
         msgEl.style.color = 'var(--red)';
@@ -1909,7 +2099,10 @@
           wcPicks = {};
           wcEditing.clear();
           Object.keys(wcStep).forEach(k => delete wcStep[k]);
-          WC_ROUNDS.forEach(wcResetRound);
+          WC_PICK_ROUNDS.forEach(wcResetRound);
+          wcResetTeam();
+          wcTeamEditing = false;
+          wcTeamStep = 0;
         }
         (bracketData.my_predictions || []).forEach(p => {
           myPicks[`${p.round}-${p.match_number}`] = p.predicted_winner_id;
