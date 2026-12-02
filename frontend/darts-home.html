@@ -475,6 +475,8 @@
     .wct-row.off{ opacity:.4; cursor:not-allowed; }
     .wct-row.taken{ cursor:default; }
     .wct-taken{ display:inline-block; margin-top:4px; padding:3px 10px; border-radius:999px; background:#16a34a; color:#fff; font-size:12px; font-weight:800; }
+    .wct-added{ margin-top:8px; width:100%; padding:10px; border-radius:10px; background:#16a34a; color:#fff; font-size:17px; font-weight:800; animation:wcAddedIn .25s ease-out; }
+    @keyframes wcAddedIn{ from{ transform:scale(.9); opacity:0; } to{ transform:scale(1); opacity:1; } }
     .wct-tick{ position:absolute; top:10px; right:10px; width:30px; height:30px; border-radius:50%; background:#16a34a; color:#fff; font-size:18px; font-weight:900; line-height:30px; text-align:center; border:2px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.45); }
     .wct-row.open{ box-shadow:0 0 0 3px var(--accent-2); }
     .wct-acts{ display:flex; flex-direction:column; gap:6px; width:100%; margin-top:8px; }
@@ -1626,12 +1628,13 @@
         const info = extra || `${tier.icon} ${tier.label}${p.seed ? ' · Seed ' + p.seed : ''} · Group ${wcGroupOf(p.id)}`;
         const open = wcExpanded === p.id && !reason;
         let actions = '';
-        if (open) actions = on
+        if (wcJustAdded === p.id) actions = `<div class="wct-added">✓ ${act.doneLabel}</div>`;
+        else if (open) actions = on
           ? `<div class="wct-acts"><button type="button" class="btn-primary" onclick="event.stopPropagation(); wcGoTeam(${i + 1})">Keep ${escapeHtml(p.name)} — Next <i class="fas fa-arrow-right"></i></button><button type="button" class="btn-secondary" onclick="event.stopPropagation(); ${act.remove}">${act.removeLabel}</button></div>`
           : `<div class="wct-acts"><button type="button" class="btn-primary" onclick="event.stopPropagation(); ${act.add}">${act.addLabel} <i class="fas fa-arrow-right"></i></button></div>`;
         return `<div class="wct-row ${wcTier(p)} ${on ? 'on' : ''} ${open ? 'open' : ''} ${reason ? 'off' : ''}" ${reason ? '' : `role="button" tabindex="0" onclick="wcExpand('${p.id}')"`}>${on ? '<span class="wct-tick">✓</span>' : ''}<b>${escapeHtml(p.name)}</b>${gsFlag(p)}<small>${info}</small>${reason ? `<small class="why">${escapeHtml(reason)}</small>` : ''}${actions}</div>`;
       };
-      const pickAct = (p, chosen) => ({ add: `wcAddInStep('${p.id}', ${chosen ? `'${chosen.id}'` : 'null'}, ${i + 1})`, addLabel: 'Add to my team', remove: `wcRemoveInStep('${p.id}')`, removeLabel: 'Remove' });
+      const pickAct = (p, chosen) => ({ add: `wcAddInStep('${p.id}', ${chosen ? `'${chosen.id}'` : 'null'}, ${i + 1})`, addLabel: 'Add to my team', doneLabel: 'Added to your team', remove: `wcRemoveInStep('${p.id}')`, removeLabel: 'Remove' });
       let title, body, ok, next = 'Next';
       if (i < 8) {
         const tier = WC_STEP_TIERS[i];
@@ -1660,7 +1663,7 @@
       } else if (i === 8) {
         title = '⭐ Pick your captain';
         body = `<div class="wci-step-note">Your captain scores extra: gold <b>+1 per win</b>, silver <b>+2 per win</b>, bronze <b>double points</b>.</div>` +
-          team.map(p => row(p, wcTeam.captain === p.id, null, { add: `wcCaptainAndNext('${p.id}', 9)`, addLabel: 'Make captain', remove: `wcSetCaptain('${p.id}')`, removeLabel: 'Not captain' }, `${WC_TIERS[wcTier(p)].icon} ${WC_TIERS[wcTier(p)].label} · captain ${WC_TIERS[wcTier(p)].bonus}`)).join('');
+          team.map(p => row(p, wcTeam.captain === p.id, null, { add: `wcCaptainAndNext('${p.id}', 9)`, addLabel: 'Make captain', doneLabel: 'Your captain', remove: `wcSetCaptain('${p.id}')`, removeLabel: 'Not captain' }, `${WC_TIERS[wcTier(p)].icon} ${WC_TIERS[wcTier(p)].label} · captain ${WC_TIERS[wcTier(p)].bonus}`)).join('');
         ok = !!wcTeam.captain; next = 'Check My Team';
       } else {
         title = 'Your team';
@@ -1681,15 +1684,24 @@
     }
     // Phone steps: open a card; add the player (swapping out this step's last pick) and move on.
     let wcExpanded = null;
-    function wcExpand(pid) { wcExpanded = wcExpanded === pid ? null : pid; renderBracket(); }
+    function wcExpand(pid) { if (wcJustAdded) return; wcExpanded = wcExpanded === pid ? null : pid; renderBracket(); }
+    // After adding, the card shows "Added to your team" for 2 seconds, then the next pick loads.
+    let wcJustAdded = null;
+    function wcShowAddedThen(pid, next) {
+      wcJustAdded = pid; wcExpanded = null;
+      renderBracket();
+      const step = wcTeamStep;
+      setTimeout(() => { wcJustAdded = null; if (wcTeamStep === step) wcGoTeam(next); else renderBracket(); }, 2000);
+    }
     function wcAddInStep(pid, current, next) {
+      if (wcJustAdded) return;
       if (wcBlockReason(pid, current) || (pid !== current && wcTeam.players.includes(pid))) return;
       if (current && current !== pid) {
         wcTeam.players[wcTeam.players.indexOf(current)] = pid;   // keep its place, so step order stays the same
         if (wcTeam.captain === current) wcTeam.captain = null;
       } else if (!wcTeam.players.includes(pid)) wcTeam.players = wcTeam.players.concat(pid);
       wcTeamDirty = true;
-      wcGoTeam(next);
+      wcShowAddedThen(pid, next);
     }
     function wcRemoveInStep(pid) {
       wcTeam.players = wcTeam.players.filter(x => x !== pid);
@@ -1697,7 +1709,7 @@
       wcTeamDirty = true; wcExpanded = null;
       renderBracket();
     }
-    function wcCaptainAndNext(pid, next) { wcTeam.captain = pid; wcTeamDirty = true; wcGoTeam(next); }
+    function wcCaptainAndNext(pid, next) { if (wcJustAdded) return; wcTeam.captain = pid; wcTeamDirty = true; wcShowAddedThen(pid, next); }
 
     // The team as a list, with how each player is doing.
     function wcTeamListHtml(t, withStatus) {
