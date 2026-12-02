@@ -1665,7 +1665,7 @@
       } else if (i === 8) {
         title = '⭐ Pick your captain';
         body = `<div class="wci-step-note">Your captain scores extra: gold <b>+1 per win</b>, silver <b>+2 per win</b>, bronze <b>double points</b>.</div>` +
-          team.map(p => row(p, wcTeam.captain === p.id, null, { add: `wcCaptainAndNext('${p.id}', 9)`, addLabel: 'Make captain', doneLabel: 'Your captain', remove: `wcSetCaptain('${p.id}')`, removeLabel: 'Not captain' }, `${WC_TIERS[wcTier(p)].icon} ${WC_TIERS[wcTier(p)].label} · captain ${WC_TIERS[wcTier(p)].bonus}`)).join('');
+          team.map(p => row(p, wcTeam.captain === p.id, null, { add: `wcCaptainAndNext('${p.id}', 9)`, addLabel: `⭐ Make ${escapeHtml(p.name)} my captain`, doneLabel: `${escapeHtml(p.name)} is your captain`, remove: `wcSetCaptain('${p.id}')`, removeLabel: 'Not captain' }, `${WC_TIERS[wcTier(p)].icon} ${WC_TIERS[wcTier(p)].label} · captain ${WC_TIERS[wcTier(p)].bonus}`)).join('');
         ok = !!wcTeam.captain; next = 'Check My Team';
       } else {
         title = 'Your team';
@@ -1688,12 +1688,13 @@
     let wcExpanded = null;
     function wcExpand(pid) { if (wcJustAdded) return; wcExpanded = wcExpanded === pid ? null : pid; renderBracket(); }
     // After adding, the card shows "Added to your team" for 2 seconds, then the next pick loads.
+    // The page stays where it is, except going to the captain step and the save screen (scrolls up to the heading).
     let wcJustAdded = null;
     function wcShowAddedThen(pid, next) {
       wcJustAdded = pid; wcExpanded = null;
       const y = window.scrollY; renderBracket(); window.scrollTo(0, y);
       const step = wcTeamStep;
-      setTimeout(() => { wcJustAdded = null; if (wcTeamStep === step) wcGoTeam(next, true); else renderBracket(); }, 2000);
+      setTimeout(() => { wcJustAdded = null; if (wcTeamStep === step) wcGoTeam(next, next < 8); else renderBracket(); }, 2000);
     }
     function wcAddInStep(pid, current, next) {
       if (wcJustAdded) return;
