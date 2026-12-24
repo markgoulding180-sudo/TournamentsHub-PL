@@ -811,6 +811,11 @@ footer{ padding:18px var(--gutter) 34px; display:flex; justify-content:space-bet
 }
 /* ===== Section nav as a 4-button bar like the bottom tab bar (NAV_STYLE 'tabs') ===== */
 .sec-nav.sn-tabs{ padding:0; gap:0; }
+/* WhatsApp group: small note and button under the section bar */
+.wa-join{ display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; padding:4px 12px; }
+.wa-join p{ margin:0; font-size:13px; color:var(--text-dim); line-height:1.45; max-width:520px; }
+.wa-btn{ display:inline-flex; align-items:center; gap:8px; padding:10px 20px; border-radius:999px; background:#1fa855; color:#fff; font-weight:700; font-size:14px; text-decoration:none; min-height:44px; box-sizing:border-box; }
+.wa-btn:hover{ filter:brightness(1.08); }
 .sec-nav.sn-tabs .sn-arrow{ display:none !important; }
 .sec-nav.sn-tabs .sn-track{ -webkit-mask-image:none; mask-image:none; }   /* fixed buttons: no faded edges (that was for the scrolling pills) */
 .sec-nav.sn-tabs .sn-track{ display:grid; grid-template-columns:repeat(var(--sn-n, 4), minmax(0,1fr)); gap:0; overflow:visible; padding:0 !important; scroll-snap-type:none; }
@@ -1095,6 +1100,15 @@ a.np-item:hover{ border-color:var(--accent); }
     <div class="sn-track" id="snTrack"></div>
     <button type="button" class="sn-arrow next" id="snNext" aria-label="Scroll right"><svg class="icon"><use href="#i-arrow"/></svg></button>
   </nav>
+
+  <!-- ===== WHATSAPP GROUP: members only can join tournaments ===== -->
+  <div class="wa-join">
+    <p>To join tournaments you have to be a member of the WhatsApp group. Please use this button to join.</p>
+    <a class="wa-btn" href="https://chat.whatsapp.com/GUDmLBuUEjmGiMkk0X2tnq" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>
+      Join the WhatsApp Group
+    </a>
+  </div>
 
   <!-- ===== YOUR TOURNAMENTS ===== -->
   <section class="panel s3" id="mineSection" data-nav="My Tournaments" data-nav-icon="i-trophy">
