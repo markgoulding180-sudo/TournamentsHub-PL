@@ -960,6 +960,7 @@ function gbInitials(name){ return String(name || '?').trim().substring(0, 2).toU
             document.getElementById('enterGate').style.display = 'block';
             document.getElementById('enterDesc').innerHTML = `Registration is open now — this tournament starts <b>${startLabel}</b>. Entry fee £${((t.entry_fee||0)/100).toFixed(2)} · ${t.current_entries||0} entered so far.`;
             document.getElementById('enterBtn').outerHTML = `<a href="/login?redirect=%2Flast-man-standing" class="btn-primary"><i class="fas fa-right-to-bracket"></i> Log In to Enter</a>`;
+            await applyRestartGate(t);
             return;
           }
 
@@ -979,6 +980,7 @@ function gbInitials(name){ return String(name || '?').trim().substring(0, 2).toU
               btn.style.display = 'inline-flex';
               btn.onclick = () => enterTournament(t);
             }
+            await applyRestartGate(t);
             return;
           }
           // Already entered - fall through to the real pick interface
@@ -1024,6 +1026,26 @@ function gbInitials(name){ return String(name || '?').trim().substring(0, 2).toU
     }
 
     // "Am I entered?" as { status, data }, so one answer can be shared within a page load.
+    // A restart (nobody won last time): say so, and show this player's own fee -
+    // players from the last one rejoin cheaper. Only touches the enter gate.
+    async function applyRestartGate(t){
+      if (!t || !t.restart_of) return;
+      const money = p => '£' + ((p || 0) / 100).toFixed(2).replace(/\.00$/, '');
+      let wasIn = false;
+      if (isLoggedIn()) {
+        const prev = await fetchMyEntry(t.restart_of).catch(() => null);
+        wasIn = !!(prev && prev.data && prev.data.entry);
+      }
+      const rejoin = t.rejoin_fee != null ? t.rejoin_fee : t.entry_fee;
+      document.getElementById('enterTitle').textContent = 'Last Man Standing is starting again';
+      document.getElementById('enterDesc').innerHTML =
+        `Nobody won — everyone still in went out in Gameweek ${t.gameweek - 1}. It starts again from <b>Gameweek ${t.gameweek}</b> and the <b>${money(t.carry_pot)}</b> pot carries over (pot now ${money(t.prize_pool)}).<br><br>` +
+        (wasIn ? `You were in the last one, so it's <b>${money(rejoin)}</b> to rejoin.` : `Entry ${money(t.entry_fee)} · players from the last one rejoin for ${money(rejoin)}.`) +
+        ` ${t.current_entries || 0} in so far.`;
+      const btn = document.getElementById('enterBtn');
+      if (btn && btn.tagName === 'BUTTON') btn.innerHTML = `<i class="fas fa-right-to-bracket"></i> ${wasIn ? 'Rejoin for ' + money(rejoin) : 'Join for ' + money(t.entry_fee)}`;
+    }
+
     function fetchMyEntry(id){
       return fetch(`/api/tournaments?my_entry=true&tournament_id=${id}&tournament_type=lms`, { headers: authHeaders() })
         .then(async r => ({ status: r.status, data: r.status === 401 ? null : await r.json().catch(() => ({})) }));
@@ -1036,6 +1058,7 @@ function gbInitials(name){ return String(name || '?').trim().substring(0, 2).toU
         document.getElementById('enterGate').style.display = 'block';
         document.getElementById('enterDesc').innerHTML = `Entry fee £${((tournament.entry_fee||0)/100).toFixed(2)} · Prize pool £${((tournament.prize_pool||0)/100).toFixed(2)} · ${tournament.current_entries||0} entered so far.`;
         document.getElementById('enterBtn').outerHTML = `<a href="/login?redirect=%2Flast-man-standing" class="btn-primary"><i class="fas fa-right-to-bracket"></i> Log In to Enter</a>`;
+        await applyRestartGate(tournament);
         return;
       }
 
@@ -1059,6 +1082,7 @@ function gbInitials(name){ return String(name || '?').trim().substring(0, 2).toU
         document.getElementById('enterGate').style.display = 'block';
         document.getElementById('enterDesc').innerHTML = `Entry fee £${((tournament.entry_fee||0)/100).toFixed(2)} · Prize pool £${((tournament.prize_pool||0)/100).toFixed(2)} · ${tournament.current_entries||0} entered so far.`;
         document.getElementById('enterBtn').onclick = () => enterTournament(tournament);
+        await applyRestartGate(tournament);
         return;
       }
 

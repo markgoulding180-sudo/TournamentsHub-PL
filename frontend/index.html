@@ -1481,7 +1481,9 @@ function metaLine(t){
   const bits = [];
   if (t.current_entries != null) bits.push(`<span><b>${t.current_entries}</b> ${t.current_entries === 1 ? 'entry' : 'entries'}</span>`);
   bits.push(`<span>${t.entry_fee ? '<b>' + money(t.entry_fee) + '</b> entry' : '<b>Free</b> entry'}</span>`);
-  if (t.entry_fee && t.current_entries) bits.push(`<span><b>${money(t.entry_fee * t.current_entries)}</b> pot</span>`);
+  // A Last Man Standing restart carries the old pot over and has its own total.
+  if (t.restart_of) bits.push(`<span><b>${money(t.prize_pool || 0)}</b> pot</span>`);
+  else if (t.entry_fee && t.current_entries) bits.push(`<span><b>${money(t.entry_fee * t.current_entries)}</b> pot</span>`);
   return bits.join('');
 }
 function zonePill(zone){

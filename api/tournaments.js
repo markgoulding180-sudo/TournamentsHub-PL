@@ -2822,7 +2822,8 @@ async function fetchAllRows(queryFactory, pageSize = 1000) {
         // Calculate live prize pool from entry fee × real entry count
         const entryFee = parseFloat(t.entry_fee) || 0;
         const currentEntries = realEntryCounts[t.id] ?? (parseInt(t.current_entries) || 0);
-        const calculatedPrizePool = entryFee * currentEntries;
+        // A Last Man Standing restart keeps its own pot (carried over + mixed fees, kept by syncEntryCount).
+        const calculatedPrizePool = t.restart_of ? (t.prize_pool || 0) : entryFee * currentEntries;
 
         return {
           ...t,
@@ -5351,6 +5352,10 @@ async function fetchAllRows(queryFactory, pageSize = 1000) {
           let newPrizePool = null;
           if (tournament_type !== 'stockmarket') {
             newPrizePool = (remainingCount || 0) * (tournament.entry_fee || 0);
+            if (tournament_type === 'lms') {
+              const { data: lmsT } = await supabaseAdmin.schema('lms').from('tournaments').select('*').eq('id', tournament_id).maybeSingle();
+              if (lmsT && lmsT.restart_of) newPrizePool = await lmsPotFor(supabaseAdmin, lmsT);
+            }
             updatePayload.prize_pool = newPrizePool;
           }
           await supabaseAdmin.schema(tournament_type).from('tournaments').update(updatePayload).eq('id', tournament_id);
@@ -6957,16 +6962,22 @@ async function fetchAllRows(queryFactory, pageSize = 1000) {
             // Market derives each drafted player's starting value directly
             // from entry_fee (÷6) - zeroing entry_fee to avoid charging
             // would have silently broken the whole draft mechanic instead.
-            if (tournament.entry_fee && tournament.entry_fee > 0 && !tournament.is_test) {
+            // LMS restart: players from the tournament it restarts rejoin at rejoin_fee.
+            let feeToCharge = tournament.entry_fee, feeLabel = 'Entry fee';
+            if (schemaName === 'lms' && tournament.restart_of && await lmsWasInTournament(supabaseAdmin, tournament.restart_of, user.id)) {
+              feeToCharge = tournament.rejoin_fee ?? tournament.entry_fee;
+              feeLabel = 'Rejoin fee';
+            }
+            if (feeToCharge && feeToCharge > 0 && !tournament.is_test) {
               const { error: walletError } = await supabaseAdmin
                 .from('wallet_transactions')
                 .insert({
                   user_id: user.id,
                   type: 'entry_fee',
-                  amount: tournament.entry_fee,
+                  amount: feeToCharge,
                   tournament_type: schemaName,
                   tournament_id: tournament_id,
-                  description: `Entry fee — ${tournament.name}`
+                  description: `${feeLabel} — ${tournament.name}`
                 });
               if (walletError) console.error('Failed to record wallet entry_fee charge:', walletError);
             }
@@ -8334,6 +8345,84 @@ async function updateLmsPicksForGameweek(masterDb, supabaseAdmin, tournamentId, 
   return result;
 }
 
+// ---- Last Man Standing restart (no clear winner) ----
+async function lmsWasInTournament(supabaseAdmin, tournamentId, userId) {
+  const { data } = await supabaseAdmin
+    .schema('lms').from('tournament_entries')
+    .select('id').eq('tournament_id', tournamentId).eq('user_id', userId).maybeSingle();
+  return !!data;
+}
+
+// A restart's pot: what carried over, plus rejoin_fee for each player who
+// was in the tournament it restarts, plus entry_fee for each new player.
+async function lmsPotFor(supabaseAdmin, t) {
+  const { data: entries } = await supabaseAdmin
+    .schema('lms').from('tournament_entries').select('user_id').eq('tournament_id', t.id);
+  const all = entries || [];
+  if (!t.restart_of) return all.length * (t.entry_fee || 0);
+  const { data: before } = await supabaseAdmin
+    .schema('lms').from('tournament_entries').select('user_id').eq('tournament_id', t.restart_of);
+  const wasIn = new Set((before || []).map(e => e.user_id));
+  const rejoined = all.filter(e => wasIn.has(e.user_id)).length;
+  return (t.carry_pot || 0) + rejoined * (t.rejoin_fee ?? t.entry_fee ?? 0) + (all.length - rejoined) * (t.entry_fee || 0);
+}
+
+// Ends the tournament with no winner and opens a new one for next
+// gameweek: everyone who was in rejoins at the old entry fee, new players
+// pay double, and the pot carries over. Runs once - finalize's claim.
+async function restartLmsTournament(supabaseAdmin, t, gameweek, prizePool) {
+  try {
+    const { data: existing } = await supabaseAdmin
+      .schema('lms').from('tournaments').select('id').eq('restart_of', t.id).limit(1);
+    if (existing && existing.length) return;
+
+    await supabaseAdmin.schema('lms').from('tournament_entries')
+      .update({ is_eliminated: true, eliminated_gameweek: gameweek })
+      .eq('tournament_id', t.id).eq('is_eliminated', false);
+    await supabaseAdmin.schema('lms').from('tournaments')
+      .update({ status: 'finished' }).eq('id', t.id);
+
+    const nextGw = gameweek + 1;
+    const masterDb = createClient(process.env.MASTER_SUPABASE_URL, process.env.MASTER_SUPABASE_SERVICE_KEY);
+    const { data: nextMatches } = await masterDb.from('matches').select('kickoff_time').eq('gameweek', nextGw);
+    const firstKick = (nextMatches || []).map(m => new Date(m.kickoff_time).getTime()).filter(n => !isNaN(n)).sort((a, b) => a - b)[0];
+    // Entries close 10 minutes before the first kick-off, as for a new LMS.
+    const closesAt = new Date(firstKick ? firstKick - 10 * 60 * 1000 : Date.now() + 2 * 24 * 60 * 60 * 1000);
+    const dueDate = new Date(closesAt.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const rejoinFee = t.rejoin_fee ?? t.entry_fee ?? 0;
+    const newFee = t.restart_of ? (t.entry_fee || 0) : (t.entry_fee || 0) * 2;
+
+    const { data: created, error: createErr } = await supabaseAdmin
+      .schema('lms').from('tournaments')
+      .insert({
+        name: `Last Man Standing GW${nextGw} Restart`,
+        status: 'upcoming',
+        gameweek: nextGw,
+        end_gameweek: t.end_gameweek || 38,
+        closes_at: closesAt.toISOString(),
+        payment_due_date: dueDate,
+        entry_fee: newFee,
+        rejoin_fee: rejoinFee,
+        carry_pot: prizePool,
+        prize_pool: prizePool,
+        top_prize: 0,
+        max_entries: t.max_entries || 100,
+        current_entries: 0,
+        restart_of: t.id
+      })
+      .select('id').single();
+    if (createErr) { console.error('restartLmsTournament create error:', createErr); return; }
+
+    await logPlatformEvent(supabaseAdmin, {
+      tournament_type: 'lms', tournament_id: t.id, gameweek, event_type: 'tournament_finished',
+      message: `LMS GW${gameweek}: no clear winner - everyone still in went out. The £${(prizePool / 100).toFixed(2)} pot carries over to a restart from GW${nextGw}.`,
+      details: { prize_pool: prizePool, restart_id: created && created.id }
+    });
+  } catch (error) {
+    console.error('restartLmsTournament error:', error);
+  }
+}
+
 // Round completion — genuinely does need the whole gameweek finished,
 // unlike individual pick resolution above: declaring a winner (or a
 // split pot) prematurely, before every pick's fate is actually known,
@@ -8351,7 +8440,7 @@ async function finalizeLmsRoundIfComplete(supabaseAdmin, tournamentId, gameweek)
       .eq('id', tournamentId)
       .neq('status', 'finished')
       .or(`last_processed_gameweek.is.null,last_processed_gameweek.lt.${gameweek}`)
-      .select('id, entry_fee')
+      .select('*')
       .maybeSingle();
 
     if (claimError) {
@@ -8366,14 +8455,33 @@ async function finalizeLmsRoundIfComplete(supabaseAdmin, tournamentId, gameweek)
       .eq('tournament_id', tournamentId);
     if (countError) console.error('finalizeLmsRoundIfComplete entry count error:', countError);
 
-    const prizePool = (claimed.entry_fee || 0) * (entryCount || 0);
+    const prizePool = claimed.restart_of ? await lmsPotFor(supabaseAdmin, claimed) : (claimed.entry_fee || 0) * (entryCount || 0);
 
     const { data: survivors, error: survivorsErr } = await supabaseAdmin
       .schema('lms').from('tournament_entries')
-      .select('id')
+      .select('id, user_id')
       .eq('tournament_id', tournamentId)
       .eq('is_eliminated', false);
     if (survivorsErr) { console.error('finalizeLmsRoundIfComplete survivors error:', survivorsErr); return; }
+
+    // No clear winner: everyone still in lost or drew their pick this
+    // gameweek (they are kept in by updateLmsPicksForGameweek), or
+    // everyone went out. The rule: nobody wins, the pot carries over, and
+    // it starts again next gameweek - everyone who was in can rejoin.
+    let noWinner = !survivors || survivors.length === 0;
+    if (!noWinner) {
+      const { data: gwPicks } = await supabaseAdmin
+        .schema('lms').from('picks')
+        .select('user_id, result')
+        .eq('tournament_id', tournamentId)
+        .eq('gameweek', gameweek);
+      const resultByUser = new Map((gwPicks || []).map(p => [p.user_id, p.result]));
+      noWinner = survivors.every(s => resultByUser.get(s.user_id) === 'lose' || resultByUser.get(s.user_id) === 'draw');
+    }
+    if (noWinner) {
+      await restartLmsTournament(supabaseAdmin, claimed, gameweek, prizePool);
+      return;
+    }
 
     if (survivors && survivors.length === 1) {
       const { error: payoutError } = await supabaseAdmin
@@ -9102,8 +9210,10 @@ async function syncEntryCount(supabaseAdmin, schemaName, tournamentId) {
     // all, so this is skipped there rather than erroring.
     if (schemaName !== 'stockmarket') {
       const { data: tournamentForPool } = await supabaseAdmin
-        .schema(schemaName).from('tournaments').select('entry_fee').eq('id', tournamentId).maybeSingle();
-      if (tournamentForPool && typeof tournamentForPool.entry_fee === 'number') {
+        .schema(schemaName).from('tournaments').select(schemaName === 'lms' ? '*' : 'entry_fee').eq('id', tournamentId).maybeSingle();
+      if (tournamentForPool && schemaName === 'lms' && tournamentForPool.restart_of) {
+        updatePayload.prize_pool = await lmsPotFor(supabaseAdmin, tournamentForPool);
+      } else if (tournamentForPool && typeof tournamentForPool.entry_fee === 'number') {
         updatePayload.prize_pool = (count || 0) * tournamentForPool.entry_fee;
       }
     }
