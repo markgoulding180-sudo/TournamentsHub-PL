@@ -1310,9 +1310,9 @@ async function pickStatus(type, id){
     return { hasPicked: picked >= 3, label:`Matchday ${md}`, deadline: first || null };
   }
   if ((type === 'lms' || type === 'predictions') && STATE.gw) {
-    // A Last Man Standing still registering for a later start: its first
+    // A Last Man Standing or Predictions still registering for a later start: its first
     // pick is for its own start gameweek, closing at its own close time.
-    const t = type === 'lms' ? STATE.mine.map(r => r.t).find(x => x && x.id === id) : null;
+    const t = STATE.mine.map(r => r.t).find(x => x && x.id === id) || null;
     const later = t && t.status === 'upcoming' && t.gameweek > STATE.gw;
     const gw = later ? t.gameweek : STATE.gw;
     const d = await postJSON({ action:'check_gameweek_pick_status', tournament_type:type, tournament_id:id, gameweek:gw });
