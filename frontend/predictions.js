@@ -80,26 +80,10 @@ document.addEventListener('DOMContentLoaded', async function() {
     currentGameweek = 36;
   }
   
-  // In the next tournament only, and its first gameweek hasn't opened yet:
-  // no picks for this gameweek (it isn't part of their tournament).
+  // In the next tournament only, and it starts later: picks are for its first gameweek
+  // straight away (the server accepts them - they count for that tournament).
   if (onlyNext && onlyNext.gameweek && currentGameweek < onlyNext.gameweek) {
-    predictionsForm.style.display = 'none';
-    const box = document.createElement('div');
-    box.className = 'card';
-    box.style.cssText = 'text-align:center;padding:28px 22px;margin:16px 0;';
-    const nm = String(onlyNext.name || 'your tournament').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    box.innerHTML = `<i class="fas fa-hourglass-half" style="font-size:30px;color:#f2b93d;margin-bottom:10px;display:block;"></i>
-      <h2 style="font-family:var(--font-head, inherit);font-size:21px;margin-bottom:8px;">You're in ${nm}</h2>
-      <p style="max-width:440px;margin:0 auto;font-size:14px;color:var(--text-dim, #c7d2e8);line-height:1.5;">It starts in <b>Gameweek ${onlyNext.gameweek}</b>, so Gameweek ${currentGameweek} isn't part of it.
-      Your picks open here as soon as Gameweek ${onlyNext.gameweek} opens — straight after the last Gameweek ${currentGameweek} match.</p>`;
-    // straight under the page heading, so it's the first thing they see
-    const h1 = document.getElementById('current-gw-display');
-    if (h1) h1.textContent = onlyNext.gameweek;
-    const head = h1 && h1.closest('h1');
-    const row = head && head.parentNode;   // the heading's own row
-    if (row && row.parentNode) row.parentNode.insertBefore(box, row.nextSibling);
-    else predictionsForm.parentNode.insertBefore(box, predictionsForm);
-    return;
+    currentGameweek = onlyNext.gameweek;
   }
 
   // Display current gameweek in header

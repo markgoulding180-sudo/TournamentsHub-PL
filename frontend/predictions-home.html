@@ -558,6 +558,13 @@
   /* tab heights fixed to the test hub's: 46px desktop, 59px phone */
   body.hubnav .pr-tab{ height:46px; padding-top:0 !important; padding-bottom:0 !important; box-sizing:border-box; }
   @media (max-width:640px){ body.hubnav .pr-tab{ height:59px; min-height:59px; } }
+    /* Not entered in an open tournament: the page only asks "do you want to enter?" */
+    body.pr-gate main > *:not(#prEnterGate){ display:none !important; }
+    #prEnterGate{ text-align:center; padding:34px 22px; margin:24px auto; max-width:520px; }
+    #prEnterGate h2{ font-family:var(--font-head); font-size:24px; margin:10px 0 6px; }
+    #prEnterGate .g-name{ color:var(--accent-2); font-weight:700; letter-spacing:.5px; font-size:13px; text-transform:uppercase; }
+    #prEnterGate .g-facts{ color:var(--text-dim); font-size:14px; line-height:1.6; margin:12px 0 22px; }
+    #prEnterGate .hero-enter-btn{ font-size:17px; padding:15px 34px; text-decoration:none; }
 </style>
 <script>
 /* Profile photo helper for leaderboards. url = uploaded photo (or null),
@@ -632,6 +639,7 @@ function gbInitials(name){ return String(name || '?').trim().substring(0, 2).toU
   </div>
 
   <main>
+    <section class="card" id="prEnterGate" style="display:none;"></section>
     <section class="hero">
       <div class="hero-content">
         <div class="hero-eyebrow"><span class="dot"></span><span id="heroTournamentName">Gameweek Live Now</span></div>
@@ -776,14 +784,33 @@ function gbInitials(name){ return String(name || '?').trim().substring(0, 2).toU
       const ic = b.querySelector('i'); if (ic) ic.className = heroPickState.need ? 'fas fa-futbol' : 'fas fa-circle-check';
     }
 
+    // The gameweek this page works on: the site's current one - unless nothing
+    // is live and the tournament open for registration starts later, then its
+    // first gameweek (Predictions 3 opening while the clock is still on GW17).
+    let pageGwP = null;
+    function pageGameweek() {
+      if (!pageGwP) pageGwP = (async () => {
+        const gwData = await fetch('/api/current-gameweek').then(r => r.json());
+        let gw = gwData.current_gameweek;
+        try {
+          const live = await fetch('/api/tournaments?status=live').then(r => r.json());
+          if (!(live.tournaments || []).length) {
+            const up = await fetch('/api/tournaments?status=upcoming').then(r => r.json());
+            const next = (up.tournaments || [])[0];
+            if (next && next.gameweek && (!gw || next.gameweek > gw)) gw = next.gameweek;
+          }
+        } catch (e) {}
+        return gw;
+      })();
+      return pageGwP;
+    }
+
     // ---------- This Week's Games ----------
     async function loadThisWeek() {
       const strip = document.getElementById('fixturesStrip');
       const statusArea = document.getElementById('predictStatusArea');
       try {
-        const gwRes = await fetch('/api/current-gameweek');
-        const gwData = await gwRes.json();
-        currentGw = gwData.current_gameweek;
+        currentGw = await pageGameweek();
         document.getElementById('weekTitle').textContent = currentGw ? `Gameweek ${currentGw} Games` : "This Week's Games";
 
         if (!currentGw) {
@@ -1108,6 +1135,12 @@ function gbInitials(name){ return String(name || '?').trim().substring(0, 2).toU
           }
         }
 
+        // Not entered and entries still open: the page only asks "do you want to enter?".
+        if (!isEnteredInTournament && !regClosed && !entryHtml.includes('Session Expired')) {
+          showEnterGate(t, !!token);
+          return;
+        }
+
         ctaRow.innerHTML = `
           ${entryHtml}
           <div class="hero-timer" id="heroTimer" style="display:none;">
@@ -1197,6 +1230,25 @@ function gbInitials(name){ return String(name || '?').trim().substring(0, 2).toU
     // shared join action directly, same pattern as Stock Market/LMS/Fantasy.
     // This is also where the entry fee gets charged to the user's wallet
     // ledger server-side (a "promise to pay" — no real payment happens here).
+    function showEnterGate(t, loggedIn) {
+      const gate = document.getElementById('prEnterGate');
+      const fee = '£' + ((t.entry_fee || 0) / 100).toFixed(2).replace(/\.00$/, '');
+      const gws = t.gameweek ? `Gameweek ${t.gameweek}${t.end_gameweek ? ' to ' + t.end_gameweek : ''}` : '';
+      const closes = t.closes_at ? new Date(t.closes_at).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+      gate.innerHTML = `
+        <i class="fas fa-trophy" style="font-size:38px; color:var(--gold, #f2b93d);"></i>
+        <div class="g-name" style="margin-top:12px;">${escapeHtml(t.name || 'Predictions')}</div>
+        <h2>Do you want to enter?</h2>
+        <div class="g-facts">${fee} entry${gws ? ' · ' + gws : ''}<br>${closes ? 'Entries close ' + escapeHtml(closes) + ' · ' : ''}${t.current_entries || 0} entered so far</div>
+        ${loggedIn
+          ? `<button type="button" class="hero-enter-btn" id="enterTournamentBtn"><i class="fas fa-right-to-bracket"></i> Yes, Enter — ${fee}</button>`
+          : `<a href="/login?redirect=%2Fpredictions" class="hero-enter-btn"><i class="fas fa-right-to-bracket"></i> Log In to Enter — ${fee}</a>`}`;
+      gate.style.display = 'block';
+      document.body.classList.add('pr-gate');
+      const b = document.getElementById('enterTournamentBtn');
+      if (b) b.onclick = () => enterPredictionsTournament(t);
+    }
+
     async function enterPredictionsTournament(tournament) {
       const btn = document.getElementById('enterTournamentBtn');
       if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Entering…'; }
@@ -1208,10 +1260,10 @@ function gbInitials(name){ return String(name || '?').trim().substring(0, 2).toU
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to enter');
-        await loadTournament();
+        location.reload();   // entered: open the full page
       } catch (e) {
         console.error(e);
-        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-right-to-bracket"></i> Enter Tournament'; }
+        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-right-to-bracket"></i> Yes, Enter'; }
         alert(e.message || "Couldn't enter right now.");
       }
     }
